@@ -128,8 +128,9 @@ def get_app_index_version():
 	return version
 
 
-def clear_app_index(doc=None, method=None):
-	"""doc_events / after_migrate: DocType, Report or Page added, changed, renamed or removed."""
+def clear_app_index(doc=None, method=None, *args, **kwargs):
+	"""doc_events / after_migrate: DocType, Report or Page added, changed, renamed or removed.
+	after_rename also passes old name, new name and merge, so extra arguments are accepted and ignored."""
 	frappe.cache().delete_value([APP_INDEX_KEY, APP_INDEX_VERSION_KEY])
 
 
