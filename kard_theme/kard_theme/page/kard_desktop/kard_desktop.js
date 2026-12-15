@@ -638,13 +638,13 @@ $.extend(frappe.kard_desktop, {
 			ul_element.setAttribute('class','nav nav-pills nav-stacked')
 			
 			frappe.call({
-				method: "kard_theme.kard_theme.doctype.kard_theme_settings.kard_theme_settings.get_module_info",
+				method: "kard_theme.kard_theme.doctype.kard_theme_settings.kard_theme_settings.get",
 				args: {
 						'module': parent.attr("data-name"),
 					},
 				callback: function(response) {
 					
-					var sections = response.message;
+					var sections = (response.message && response.message.data) || [];
 					
 					sections.forEach(e => {
 						
