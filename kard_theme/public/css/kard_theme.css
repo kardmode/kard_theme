@@ -681,7 +681,8 @@ body.mini-sidebar-enabled #page-Workspaces .layout-side-section {
   position: fixed;
   z-index: 2002;
   background-color: var(--bg-color);
-  color: var(--neutral);
+  /* --text-color, not --neutral: Frappe v15 defines --neutral as white in light mode (white on white) */
+  color: var(--text-color);
   padding: 5px;
   border-radius: 4px;
   white-space: nowrap;
