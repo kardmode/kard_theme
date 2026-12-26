@@ -55,6 +55,25 @@
 			this.sidebar_expanded = false; // Frappe would open a menu that has no rows
 			this.apply_expanded_state();
 		};
+		// slide only when someone opens or closes it, never while the page loads or the window is resized
+		["open", "close"].forEach((name) => {
+			const original = sidebar_proto[name];
+			sidebar_proto[name] = function () {
+				if (is_overlay() && this.sidebar_expanded === (name === "close")) {
+					document.body.classList.add("kard-menu-slide");
+					document.body.offsetWidth; // the slide starts from where the menu is now
+					clearTimeout(this.__kard_slide);
+					this.__kard_slide = setTimeout(() => document.body.classList.remove("kard-menu-slide"), 200);
+				}
+				return original.apply(this, arguments);
+			};
+		});
+	}
+
+	// Frappe draws the menu before the icon rail it belongs to: keep it out of sight until the desk is up
+	if (((frappe.boot && frappe.boot.desk_settings) || {}).dock_mode === "Pinned") {
+		document.body.classList.add("kard-menu-wait");
+		$(document).one("app_ready", () => setTimeout(() => document.body.classList.remove("kard-menu-wait"), 0));
 	}
 
 	document.addEventListener(
@@ -71,11 +90,8 @@
 	window.matchMedia("(min-width: 768px)").addEventListener("change", () => {
 		const sidebar = menu();
 		if (!sidebar || !sidebar.wrapper) return;
-		sidebar.wrapper.addClass("no-transition");
 		sidebar.sidebar_expanded = false;
 		sidebar.apply_expanded_state();
-		sidebar.wrapper[0].offsetWidth; // take the new place before animations come back
-		sidebar.wrapper.removeClass("no-transition");
 		if (sidebar.prevent_scroll) sidebar.prevent_scroll(); // an open phone menu locks the page's scrolling
 	});
 
