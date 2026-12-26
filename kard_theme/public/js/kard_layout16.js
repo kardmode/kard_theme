@@ -71,8 +71,11 @@
 	window.matchMedia("(min-width: 768px)").addEventListener("change", () => {
 		const sidebar = menu();
 		if (!sidebar || !sidebar.wrapper) return;
+		sidebar.wrapper.addClass("no-transition");
 		sidebar.sidebar_expanded = false;
 		sidebar.apply_expanded_state();
+		sidebar.wrapper[0].offsetWidth; // take the new place before animations come back
+		sidebar.wrapper.removeClass("no-transition");
 		if (sidebar.prevent_scroll) sidebar.prevent_scroll(); // an open phone menu locks the page's scrolling
 	});
 

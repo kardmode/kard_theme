@@ -1002,6 +1002,7 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
     visibility: hidden;
     transition: transform 0.12s ease-in, visibility 0s 0.12s;
   }
+  body.kard16 .body-sidebar-container.no-transition .body-sidebar { transition: none !important; }
   body.kard16.dock-pinned.dock-active .sidebar-edge,
   body.kard16.dock-pinned.dock-active .sidebar-collapse-arrow { display: none; }
 }
