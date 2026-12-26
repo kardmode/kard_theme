@@ -961,3 +961,252 @@ body.mini-sidebar-enabled #page-Workspaces .layout-side-section {
 .page-actions .custom-actions.hidden-md:not(.hide) {
   display: flex !important;
 }
+
+/* ==========================================================
+   Desk rules moved from the "Classic Custom" Print Style.
+   Keep desk styling here; the Print Style is for printed documents only.
+   ========================================================== */
+
+/* ---------- Navbar ---------- */
+:root {
+  --navbar-height: 45px; /* v15 default is 48px */
+}
+
+.navbar {
+  height: var(--navbar-height);
+}
+
+.navbar .navbar-brand {
+  user-select: none;
+}
+
+.search-bar {
+  max-width: 100% !important;
+  margin: 0;
+}
+
+@media (max-width: 991px) {
+  #navbar-breadcrumbs li:first-child {
+    display: none !important;
+  }
+
+  #navbar-breadcrumbs li:not(:first-child) {
+    display: block !important;
+  }
+}
+
+/* ---------- Page layout ---------- */
+.container {
+  width: 99% !important;
+}
+
+.container.page-body {
+  overflow-y: hidden;
+}
+
+.page-content {
+  min-height: 500px;
+}
+
+.page-head {
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 10px;
+  background: var(--bg-color);
+  transition: 0.5s;
+}
+
+.page-head .page-head-content {
+  height: auto !important;
+  padding: 6px 10px;
+}
+
+.page-title {
+  max-width: unset;
+  padding: 0 2px;
+}
+
+.page-actions {
+  padding: 0 2px;
+}
+
+.page-head .sub-heading {
+  position: absolute !important;
+  z-index: 0;
+  top: 5px !important;
+  width: 100% !important;
+  text-align: center;
+  right: 0 !important;
+  margin: 0 !important;
+}
+
+.custom-actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 976px) {
+  #page-Workspaces .custom-actions {
+    display: none !important;
+  }
+
+  /* Only reaches the comment buttons in the form timeline: the rule above
+     (".page-actions .custom-actions.hidden-xs:not(.hide)") wins in the page header */
+  .page-container:not([id^="page-List/"]) .custom-actions {
+    display: none !important;
+  }
+}
+
+/* ---------- Form title and Save button ---------- */
+.editable-title .title-text {
+  background-color: yellow;
+  border-radius: 5px;
+  padding: 5px;
+  color: black;
+  transition: 0.2s;
+}
+
+.editable-title .title-text:hover {
+  scale: 1.01;
+}
+
+/* "dirty" is set by mrp.js when the form has unsaved changes */
+button.btn.btn-primary.btn-sm.primary-action.dirty {
+  background: orange;
+}
+
+/* ---------- Form fields ---------- */
+.control-label {
+  font-weight: bold !important;
+}
+
+.input-with-feedback.form-control {
+  font-weight: 800;
+  border: 1px solid #ddd;
+}
+
+.input-with-feedback.form-control::placeholder {
+  font-weight: 500;
+}
+
+.link-field.ui-front,
+.table-multiselect.form-control input {
+  width: 100%;
+}
+
+.form-section .section-head .collapse-indicator {
+  color: #aaa;
+}
+
+.form-inner-toolbar {
+  padding: 0 !important;
+}
+
+.form-inner-toolbar .btn {
+  margin: 1px !important;
+  padding: 10px !important;
+  border: 1px solid #ccc;
+}
+
+/* ---------- Lists, reports, trees ---------- */
+.page-form:has(> .standard-filter-section) {
+  padding: 1px;
+}
+
+.filter-section .filter-button .button-label {
+  display: none;
+}
+
+.report-wrapper .dt-scrollable,
+.datatable-wrapper .dt-scrollable {
+  width: auto !important;
+}
+
+.tree-label,
+.tree {
+  font-size: large;
+}
+
+/* ---------- Sidebar and avatars ---------- */
+.sidebar-image-section {
+  margin: 0 auto !important;
+}
+
+.form-sidebar .sidebar-image-section .standard-image {
+  font-size: 46px !important;
+}
+
+.standard-image {
+  color: #111;
+}
+
+.avatar-small {
+  margin-right: 0 !important;
+}
+
+.overlay-sidebar {
+  transition: transform 0.2s ease !important;
+}
+
+.close-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  opacity: 0.3;
+  background: #000;
+  z-index: 1041;
+  height: 100%;
+  width: 100%;
+  transition: 0.2s ease !important;
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .close-sidebar {
+    display: none !important;
+  }
+}
+
+/* ---------- Menus and dialogs ---------- */
+.dropdown-menu {
+  overflow-y: auto !important;
+  max-height: 60vh !important;
+}
+
+.search-dialog .modal-dialog {
+  width: 85vw;
+}
+
+.liked-by-popover .popover-content {
+  overflow: auto !important;
+}
+
+h6.uppercase,
+.h6.uppercase {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* ---------- Print page (the screen around the preview) ---------- */
+.print-format-builder-sidebar {
+  width: 200px !important;
+  height: 200px !important;
+  padding-bottom: 10px;
+  padding-right: 10px;
+}
+
+.print-preview.landscape {
+  max-width: 11.69in !important;
+}
+
+.page-break-message {
+  display: none;
+}
+
+/* ---------- Workspace ---------- */
+/* v15 cut shortcut button padding to 2px 7px; this is the v14 value */
+.widget.shortcut-widget-box {
+  padding: 7px;
+}
