@@ -1117,6 +1117,54 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
   }
 }
 
+/* Print page: below a desktop's width the settings open over the page (js/kard_layout16.js) */
+.kard-print-settings { display: none; }
+@media (max-width: 991.98px) {
+  .kard-print-settings {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+  }
+  body.kard16 .layout-side-section.print-preview-sidebar {
+    display: block !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1032;
+    width: min(300px, 85vw);
+    max-width: none;
+    height: 100%;
+    overflow-y: auto;
+    background: var(--fg-color);
+    box-shadow: var(--shadow-xl, 0 8px 24px rgba(0, 0, 0, 0.15));
+    clip-path: inset(0 100% 0 0);
+    visibility: hidden;
+    transition: clip-path 0.12s ease-in, visibility 0s 0.12s;
+  }
+  body.kard16.kard-print-panel .layout-side-section.print-preview-sidebar {
+    clip-path: inset(0 -40px 0 0);
+    visibility: visible;
+    transition: clip-path 0.12s ease-out;
+  }
+  body.kard16.kard-print-panel::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1031;
+    background: rgba(0, 0, 0, 0.3);
+  }
+}
+@media (max-width: 767.98px) {
+  /* leave room for the tab bar, which covered the page and zoom buttons */
+  body.kard16.has-mobile-nav .preview-beta-wrapper > iframe {
+    height: calc(100dvh - var(--page-head-height) - var(--desk-mobile-nav-height)) !important;
+  }
+}
+
 /* Frappe hides a workspace's own menu (Edit, New, Manage) on small screens */
 @media (max-width: 767.98px) {
   body.kard16 #page-Workspaces .page-icon-group:not(.hide) { display: inline-flex !important; }

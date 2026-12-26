@@ -142,6 +142,7 @@ function setup_help_button() {
 
 function setup_print_preview_sidebar() {
 	let sidebar = $(".print-preview-sidebar");
+	if (document.body.classList.contains("kard16")) return; // kard_layout16.js
 	if (sidebar.length && !sidebar.find("> .overlay-sidebar").length) {
 		sidebar.children().wrapAll('<div class="overlay-sidebar"></div>');
 	}

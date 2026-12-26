@@ -303,6 +303,73 @@
 		};
 	}
 
+	// ------------------------------------------------------------------ print page
+
+	// small screens: the print settings open over the page, from the left where a desktop has them
+	const print_panel = (on) => {
+		document.body.classList.toggle("kard-print-panel", on);
+		$(".kard-print-settings").attr("aria-pressed", String(on));
+	};
+	const close_print_panel = () => document.body.classList.contains("kard-print-panel") && print_panel(false);
+
+	function print_button() {
+		const page = frappe.pages && frappe.pages.print;
+		if (!page || page.querySelector(".kard-print-settings")) return;
+		const label = __("Print settings");
+		$(`<button type="button" class="kard-print-settings" aria-label="${label}" title="${label}">${icon("sliders-horizontal")}</button>`)
+			.on("click", () => print_panel(!document.body.classList.contains("kard-print-panel")))
+			.prependTo($(page).find(".page-head .standard-actions").first());
+	}
+	$(document).on("page-change", print_button);
+	document.addEventListener(
+		"click",
+		(e) => {
+			const inside = ".print-preview-sidebar, .kard-print-settings, .modal, .es-menu, .awesomplete, .popover";
+			if (e.target.closest && !e.target.closest(inside)) close_print_panel();
+		},
+		true
+	);
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && !document.querySelector(".modal.show")) close_print_panel();
+	});
+	frappe.router && frappe.router.on && frappe.router.on("change", close_print_panel);
+	window.matchMedia("(min-width: 992px)").addEventListener("change", close_print_panel);
+
+	// the preview is a sheet of real width: shrink it to the space there is, until someone picks a zoom
+	const bar_proto = frappe.ui.PrintPreviewBar && frappe.ui.PrintPreviewBar.prototype;
+	if (bar_proto && !bar_proto.__kard_fit) {
+		bar_proto.__kard_fit = true;
+		const MIN = 0.2;
+		bar_proto.set_zoom = function (zoom) {
+			this.zoom = Math.min(2, Math.max(MIN, Math.round(zoom * 10) / 10));
+			this.apply_zoom();
+		};
+		bar_proto.fit = function (max = 2) {
+			const m = this.metrics();
+			const width = this.frame && this.frame.clientWidth;
+			if (!m || !width || !m.width) return;
+			this.zoom_set_by_user = false; // "Fit" keeps fitting when the window changes
+			this.__kard_max = max;
+			const margin = width < 768 ? 16 : 64;
+			this.zoom = Math.min(max, Math.max(MIN, (width - margin) / m.width));
+			this.apply_zoom();
+		};
+		const attach = bar_proto.attach;
+		bar_proto.attach = function (frame) {
+			attach.apply(this, arguments);
+			const refit = () => !this.zoom_set_by_user && this.fit(this.__kard_max || 1);
+			refit();
+			if (this.__kard_frame === frame) return;
+			this.__kard_frame = frame;
+			let width = frame.clientWidth;
+			new ResizeObserver(() => {
+				if (frame.clientWidth === width) return;
+				width = frame.clientWidth;
+				refit();
+			}).observe(frame);
+		};
+	}
+
 	// ------------------------------------------------------------------ item tables
 
 	// v16 turns the old "columns: 1" into 60px, too narrow for a price or a date. Widths a user dragged stay.
