@@ -1093,8 +1093,8 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
 @media (min-width: 1681px) {
   body.kard16.dock-pinned.dock-active:not(.full-width) {
     --kard-gutter: calc((100vw - 1680px) / 2);
-    padding-left: var(--kard-gutter);
   }
+  body.kard16.dock-pinned.dock-active:not(.full-width) > #desk-dock { margin-left: var(--kard-gutter); }
   /* the space on the right belongs to the scrolling part, so the scrollbar stays at the window's edge */
   body.kard16.dock-pinned.dock-active:not(.full-width) > .main-section { padding-right: var(--kard-gutter); }
   body.kard16.dock-pinned.dock-active:not(.full-width)[data-route^="Form"] .layout-side-section:has(> .form-sidebar) {
