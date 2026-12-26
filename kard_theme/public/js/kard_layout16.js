@@ -267,7 +267,7 @@
 
 	// anything the panel itself opens (a dialog, a list of names, a preview) leaves it open
 	const PANEL_PARTS =
-		".layout-side-section, .kard-form-btns, .modal, .es-menu, .dropdown-menu, .popover, .es-popover, .awesomplete, .datepickers-container, .es-toast-container, .attachment-preview";
+		".layout-side-section, .kard-form-btns, .modal, .es-menu, .dropdown-menu, .popover, .es-popover, .awesomplete, .datepickers-container, .es-toast-container";
 	document.addEventListener(
 		"click",
 		(e) => {
@@ -279,6 +279,17 @@
 		if (e.key === "Escape" && !document.querySelector(".modal.show")) close_panel();
 	});
 	frappe.router && frappe.router.on && frappe.router.on("change", close_panel);
+
+	// a file opened from the panel shows beside the form, which the panel would dim and cover
+	const files_proto = frappe.ui.form.Attachments && frappe.ui.form.Attachments.prototype;
+	if (files_proto && files_proto.show_attachment_preview && !files_proto.__kard_panel) {
+		files_proto.__kard_panel = true;
+		const show = files_proto.show_attachment_preview;
+		files_proto.show_attachment_preview = function () {
+			close_panel();
+			return show.apply(this, arguments);
+		};
+	}
 
 	// Menu > Toggle Sidebar does the same as the button
 	const toolbar_proto = frappe.ui.form.Toolbar && frappe.ui.form.Toolbar.prototype;
