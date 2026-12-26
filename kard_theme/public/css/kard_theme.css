@@ -960,6 +960,10 @@ body.mini-sidebar-enabled #page-Workspaces .layout-side-section {
     display: flex !important;
   }
 }
+/* a document on a tablet has no room for them either; its ... menu has them all below 992px */
+@media (max-width: 991.98px) {
+  body[data-route^="Form"] .page-actions .custom-actions.hidden-md { display: none !important; }
+}
 
 /* Start is on the rail; the side menu row is only for screens without one */
 body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
