@@ -1,10 +1,11 @@
 // Frappe v16 layout, closer to what we had on v15:
-//  - a top bar with a real search box, and a button that shows or hides the module menu
-//  - the module menu starts closed, so lists and tables get its width
+//  - the module menu is an overlay: a button in the page header opens it, picking something closes it
+//  - Help is in the user menu
+//  - phones: Start in the tab bar, and a Start button on forms, which have no tab bar
 //  - form header: click the title to rename it, the document ID, Print, Attachments (with a count) and a
 //    button for the side panel. The panel starts closed and each browser remembers the choice.
 //  - item table columns wide enough to read
-// Loaded after kard_desk16.js. Phones keep Frappe's own layout.
+// Loaded after kard_desk16.js.
 (function () {
 	const settings = (frappe.boot && frappe.boot.kard_settings) || {};
 	if (!cint(settings.enable_theme) || !frappe.session || frappe.session.user === "Guest") return;
@@ -28,50 +29,109 @@
 		},
 	};
 
-	// ------------------------------------------------------------------ module menu: closed until asked for
+	document.body.classList.add("kard16");
 
-	const MENU_KEY = "desk-sidebar-collapsed"; // Frappe's own key
-	if (store.get(MENU_KEY) === null) store.set(MENU_KEY, "1");
-
-	// ------------------------------------------------------------------ top bar
-
-	const start_takes_search = () => {
-		const v = (frappe.boot.kard_start || {}).replace_awesomebar;
+	const start_on = () => {
 		const start = frappe.kard_start;
-		return !!(start && start.is_enabled && start.is_enabled() && (v === undefined || v === null || cint(v)));
+		return !!(start && start.is_enabled && start.is_enabled());
 	};
 
-	function open_search() {
-		if (!start_takes_search()) {
-			document.querySelector(".navbar-modal-search-mobile")?.click();
-			return;
-		}
-		const panel = frappe.kard_start._panel;
-		// closing the panel can hand the focus straight back to the box
-		if (panel && (panel.is_open || Date.now() - (panel.closed_at || 0) < 300)) return;
-		frappe.kard_start.open();
+	// ------------------------------------------------------------------ module menu, over the page
+
+	// beside the icon rail only; phones and a floating rail keep Frappe's own behaviour
+	const is_overlay = () =>
+		window.innerWidth >= 768 && document.body.matches(".dock-pinned.dock-active");
+	const menu = () => frappe.app && frappe.app.sidebar;
+	const close_menu = () => is_overlay() && menu() && menu().sidebar_expanded && menu().close();
+
+	store.set("desk-sidebar-collapsed", "1"); // Frappe's own key: an overlay always starts closed
+	const sidebar_proto = frappe.ui.Sidebar && frappe.ui.Sidebar.prototype;
+	if (sidebar_proto && !sidebar_proto.__kard_overlay) {
+		sidebar_proto.__kard_overlay = true;
+		sidebar_proto.save_collapsed_state = function () {};
+		const restore = sidebar_proto.restore_expanded_state;
+		sidebar_proto.restore_expanded_state = function () {
+			if (!is_overlay()) return restore.apply(this, arguments);
+			this.sidebar_expanded = false; // Frappe would open a menu that has no rows
+			this.apply_expanded_state();
+		};
 	}
 
-	function make_topbar() {
-		const header = document.querySelector(".main-section > header");
-		if (!header || document.getElementById("kard-topbar")) return;
-		const mac = frappe.utils.is_mac && frappe.utils.is_mac();
-		const bar = $(`
-			<div id="kard-topbar">
-				<button type="button" class="kard-topbar-menu" aria-label="${__("Show or hide menu")}"
-					title="${__("Show or hide menu")}">${icon("menu")}</button>
-				<button type="button" id="kard-top-search" aria-haspopup="dialog">
-					${icon("search")}
-					<span class="ellipsis">${__("Search or type a command")}</span>
-					<kbd>${mac ? "⌘K" : "Ctrl+K"}</kbd>
-				</button>
-				<span class="kard-topbar-end"></span>
-			</div>`);
-		bar.find(".kard-topbar-menu").on("click", () => frappe.app.sidebar && frappe.app.sidebar.toggle_width());
-		bar.find("#kard-top-search").on("click", open_search);
-		bar.appendTo(header);
-		document.body.classList.add("kard-has-topbar");
+	document.addEventListener(
+		"click",
+		(e) => {
+			if (e.target.closest && !e.target.closest(".body-sidebar, .kard-menu-btn, .es-menu, .modal")) close_menu();
+		},
+		true
+	);
+	document.addEventListener("keydown", (e) => e.key === "Escape" && close_menu());
+	frappe.router && frappe.router.on && frappe.router.on("change", close_menu);
+
+	function add_menu_button() {
+		const head = $(frappe.container && frappe.container.page).find(".page-head").first();
+		if (!head.length || head.find(".kard-menu-btn").length) return;
+		const label = __("Menu of this module");
+		$(`<button type="button" class="kard-menu-btn" aria-label="${label}" title="${label}">${icon("menu")}</button>`)
+			.on("click", () => menu() && menu().toggle_width())
+			.prependTo(head.find(".page-title").first());
 	}
+	$(document).on("app_ready page-change form-refresh", () => setTimeout(add_menu_button, 0));
+
+	// ------------------------------------------------------------------ Help: from the module menu to the user menu
+
+	const header_proto = frappe.ui.SidebarHeader && frappe.ui.SidebarHeader.prototype;
+	if (header_proto && header_proto.system_items && sidebar_proto && !header_proto.__kard_help) {
+		header_proto.__kard_help = true;
+		const system_items = header_proto.system_items;
+		header_proto.system_items = function () {
+			return system_items.call(this).filter((item) => item.name !== "help");
+		};
+		const user_menu = sidebar_proto.user_menu_options;
+		sidebar_proto.user_menu_options = function () {
+			const groups = user_menu.call(this);
+			const help = {
+				name: "help",
+				label: __("Help"),
+				icon: "info",
+				// read on every open: part of it is about the page you are on
+				submenu: () => (this.sidebar_header ? this.sidebar_header.get_help_siblings() : []),
+			};
+			groups.splice(Math.max(groups.length - 1, 0), 0, { group: "", options: [help] });
+			return groups;
+		};
+	}
+
+	// ------------------------------------------------------------------ phones: Start in the tab bar
+
+	// Start has the search box too, so it takes the Search tab's place
+	function start_tab(nav) {
+		const tab = nav && nav.tabs && nav.tabs.find((t) => t.name === "search");
+		if (!tab || !start_on() || tab.el.classList.contains("kard-start-tab")) return;
+		tab.el.classList.add("kard-start-tab");
+		tab.el.setAttribute("label", __("Start"));
+		tab.el.innerHTML = frappe.utils.icon("grid", "md");
+	}
+	document.addEventListener(
+		"click",
+		(e) => {
+			if (!start_on() || !(e.target.closest && e.target.closest(".kard-start-tab"))) return;
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			frappe.kard_start.toggle();
+		},
+		true
+	);
+	// the tab bar arrives later, and only on a phone-sized screen
+	let mobile_nav = frappe.ui.mobile_nav;
+	Object.defineProperty(frappe.ui, "mobile_nav", {
+		configurable: true,
+		get: () => mobile_nav,
+		set: (nav) => {
+			mobile_nav = nav;
+			start_tab(nav);
+		},
+	});
+	$(document).on("app_ready page-change", () => start_tab(mobile_nav));
 
 	// ------------------------------------------------------------------ form side panel
 
@@ -196,6 +256,11 @@
 			$(frm.wrapper).on("attachments_change", () => cur_frm && refresh_count(cur_frm));
 		}
 		btns.toggleClass("hide", !saved);
+		if (start_on() && !head.find(".kard-start-form").length) {
+			$(`<button type="button" class="kard-start-form" aria-label="${__("Start")}">${icon("grid")}</button>`)
+				.on("click", () => frappe.kard_start.toggle())
+				.prependTo(head.find(".standard-actions").first());
+		}
 		btns.find(".kard-print-btn").toggleClass("hide", !saved || !frappe.model.can_print_doc(frm));
 		btns.find(".kard-attach-btn").toggleClass("hide", !!frm.meta.issingle);
 		btns.find(".kard-panel-btn").attr("aria-pressed", String(panel_shown()));
@@ -208,7 +273,4 @@
 		const crumb = e.target.closest && e.target.closest('.kard-title-editable .es-breadcrumbs__item[aria-current="page"]');
 		if (crumb && window.cur_frm && can_edit_title(cur_frm)) edit_title(cur_frm);
 	});
-
-	$(document).on("app_ready", make_topbar);
-	$(document).on("page-change", make_topbar);
 })();

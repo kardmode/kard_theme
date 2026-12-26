@@ -966,88 +966,74 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
   display: none;
 }
 
-/* ---- Frappe v16: top bar, form header buttons, form side panel (js/kard_topbar16.js) ---- */
-#kard-topbar { display: none; }
+/* ---- Frappe v16: module menu, form header buttons, form side panel (js/kard_layout16.js) ---- */
+.kard-menu-btn { display: none; }
 
-@media (min-width: 992px) {
-  body.kard-has-topbar { --kard-topbar-h: 48px; }
-
-  #kard-topbar {
-    display: grid;
-    grid-template-columns: 1fr minmax(240px, 560px) 1fr;
-    align-items: center;
-    gap: 12px;
-    height: var(--kard-topbar-h);
-    padding: 0 12px;
-    background: var(--bg-color);
-    border-bottom: 1px solid var(--border-color);
-  }
-  .main-section > header:has(#kard-topbar) {
-    position: sticky;
-    top: 0;
-    z-index: 7;
-  }
-  .kard-topbar-menu {
-    justify-self: start;
+@media (min-width: 768px) {
+  body.kard16.dock-pinned.dock-active .kard-menu-btn {
     display: inline-flex;
-    padding: 7px;
+    flex: none;
+    margin-right: 6px;
+    padding: 6px;
     border: 0;
     border-radius: 8px;
     background: transparent;
     color: var(--text-color);
   }
-  .kard-topbar-menu:hover { background: var(--control-bg); }
-  #kard-top-search {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    height: 32px;
-    padding: 0 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background: var(--control-bg);
-    color: var(--text-muted);
-    font-size: 13px;
-    text-align: left;
-    cursor: text;
-  }
-  #kard-top-search:hover { border-color: var(--gray-400, #b8b8b8); }
-  #kard-top-search span { flex: 1; }
-  #kard-top-search kbd {
-    padding: 1px 5px;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    background: var(--bg-color);
-    color: var(--text-muted);
-    font-size: 11px;
-    box-shadow: none;
-  }
-  /* the box replaces the rail's search button */
-  body.kard-has-topbar .dock .navbar-modal-search-mobile { display: none; }
+  body.kard16.dock-pinned.dock-active .kard-menu-btn:hover { background: var(--control-bg); }
 
-  /* everything Frappe pins under the page header moves down by the bar's height */
-  body.kard-has-topbar .page-head { top: var(--kard-topbar-h); }
-  body.kard-has-topbar .form-tabs-sticky-up,
-  body.kard-has-topbar .form-tabs-sticky-down,
-  body.kard-has-topbar .form-tabs-sticky-down.show-navbar {
-    top: calc(var(--kard-topbar-h) + var(--kard-head-h, var(--page-head-height)) - 1px);
+  /* the module menu lies over the page and takes no width; Frappe slides it for half a second */
+  body.kard16.dock-pinned.dock-active .body-sidebar-container .body-sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    border-right-width: 1px;
+    box-shadow: var(--shadow-xl, 0 8px 24px rgba(0, 0, 0, 0.15));
+    transition: transform 0.12s ease-out;
   }
-  body.kard-has-topbar[data-route^="Form"] .layout-side-section,
-  body.kard-has-topbar[data-route^="Form"] .layout-main > .attachment-preview,
-  body.kard-has-topbar .print-preview-sidebar {
-    top: calc(var(--kard-topbar-h) + var(--kard-head-h, var(--page-head-height))) !important;
-    height: calc(100vh - var(--kard-topbar-h) - var(--kard-head-h, var(--page-head-height))) !important;
+  body.kard16.dock-pinned.dock-active .body-sidebar-container .body-sidebar > * {
+    opacity: 1;
+    transition: none;
   }
-  body.kard-has-topbar .report-view .layout-main-section {
-    height: calc(100vh - var(--kard-topbar-h) - var(--page-head-height));
+  body.kard16.dock-pinned.dock-active .body-sidebar-container.sidebar-hidden .body-sidebar {
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.12s ease-in, visibility 0s 0.12s;
   }
-  body.kard-has-topbar .kanban-v2-container {
-    height: calc(100vh - var(--kard-topbar-h) - var(--page-head-height) - var(--margin-md));
+  body.kard16.dock-pinned.dock-active .sidebar-edge,
+  body.kard16.dock-pinned.dock-active .sidebar-collapse-arrow { display: none; }
+}
+
+@media (min-width: 992px) {
+  /* what is pinned under the page header follows the header's real height (its buttons can wrap) */
+  body.kard16 .form-tabs-sticky-up,
+  body.kard16 .form-tabs-sticky-down,
+  body.kard16 .form-tabs-sticky-down.show-navbar {
+    top: calc(var(--kard-head-h, var(--page-head-height)) - 1px);
+  }
+  body.kard16[data-route^="Form"] .layout-side-section,
+  body.kard16[data-route^="Form"] .layout-main > .attachment-preview {
+    top: var(--kard-head-h, var(--page-head-height)) !important;
+    height: calc(100vh - var(--kard-head-h, var(--page-head-height))) !important;
   }
 
   body[data-route^="Form"]:not(.kard-form-panel) .layout-side-section:has(> .form-sidebar) { display: none !important; }
   body[data-route^="Form"]:not(.kard-form-panel) .layout-main-section-wrapper { width: 100%; flex: 1 1 100%; }
+}
+
+/* forms on a phone have no tab bar: Start sits in their header */
+.kard-start-form { display: none; }
+@media (max-width: 767px) {
+  .kard-start-form {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-color);
+  }
 }
 
 .kard-form-btns { display: inline-flex; align-items: center; gap: 2px; }
@@ -1081,8 +1067,8 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
 
 @media (min-width: 992px) {
   /* v16 stops forms at 900px, which squeezes the item tables: use the screen */
-  body.kard-has-topbar { --page-max-width: 1600px; }
+  body.kard16 { --page-max-width: 1600px; }
 
   /* a rule in the site's Print Style makes this box scroll on its own, so nothing inside it can stay pinned */
-  body.kard-has-topbar .container.page-body { overflow: visible; }
+  body.kard16 .container.page-body { overflow: visible; }
 }

@@ -657,13 +657,12 @@ frappe.provide("frappe.kard_start");
 
 		position() {
 			const el = this.$el[0];
-			const navbar = document.querySelector("#kard-topbar, .navbar");
+			const navbar = document.querySelector(".navbar");
 			const top = Math.round((navbar && navbar.getBoundingClientRect().bottom) || 8);
 			el.style.setProperty("--ks-top", top + "px");
 
 			// compact: sit over the navbar search box, like its old dropdown
 			const box =
-				document.getElementById("kard-top-search") ||
 				document.querySelector(".search-bar:not(.hidden)") ||
 				document.getElementById("navbar-search");
 			const r = box && box.getBoundingClientRect();

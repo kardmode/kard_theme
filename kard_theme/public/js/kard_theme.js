@@ -233,7 +233,7 @@ $.extend(frappe.desktop, {
 		setup_help_button();
 		setup_print_preview_sidebar();
 
-		$(".layout-side-section").not("#page-Workspaces .layout-side-section, .print-preview-sidebar, :has(> .form-sidebar)").css("display", "none"); // form panel: kard_topbar16.js
+		$(".layout-side-section").not("#page-Workspaces .layout-side-section, .print-preview-sidebar, :has(> .form-sidebar)").css("display", "none"); // form panel: kard_layout16.js
 		$(".print-preview-sidebar").css("display", "");
 		// Sidebar was hidden behind the page's back; sync its toggle icon to "expand"
 		frappe.container?.page?.page?.update_sidebar_icon?.();
