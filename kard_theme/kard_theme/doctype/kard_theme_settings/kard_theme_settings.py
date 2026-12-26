@@ -3,15 +3,12 @@
 # For license information, please see license.txt
 
 from __future__ import unicode_literals
-from six import iteritems
 import frappe
 import json
 from frappe import _
 from frappe.model.document import Document
-from frappe.boot import get_allowed_pages, get_allowed_reports
+from frappe.desk.desk_views import DeskViews
 from frappe.cache_manager import (
-	build_domain_restriced_doctype_cache,
-	build_domain_restriced_page_cache,
 	build_table_count_cache,
 )
 from kard_theme.kard_theme.doctype.kard_desktop_icon.kard_desktop_icon import get_desktop_icons,clear_desktop_icons_cache
@@ -160,18 +157,20 @@ def get_doctype_info(module):
 	"""Returns list of non child DocTypes for given module."""
 	active_domains = frappe.get_active_domains()
 	
-	doctype_fields = ["'DocType' as type", "name", "description", "document_type",
+	doctype_fields = ["name", "description", "document_type",
 		"custom", "issingle","beta","icon","name as label"]
 
 	doctype_info = frappe.get_all("DocType", filters={
 		"module": module,
 		"istable": 0
-	}, or_filters={
-		"ifnull(restrict_to_domain, '')": "",
-		"restrict_to_domain": ("in", active_domains)
-	}, fields=doctype_fields, order_by="custom asc, document_type desc, name asc")
+	}, or_filters=[
+		["restrict_to_domain", "is", "not set"], ["restrict_to_domain", "in", active_domains or [""]]
+	], fields=doctype_fields, order_by="custom asc, document_type desc, name asc")
 		
-	page_fields = ["'Page' as type", "name","title as label","icon"]
+	for d in doctype_info:
+		d.type = "DocType"
+
+	page_fields = ["name","title as label","icon"]
 	page_meta = frappe.get_meta("Page")	
 	# for field in ['description','document_type','custom','beta']:
 		# if page_meta.has_field(field):
@@ -186,18 +185,23 @@ def get_doctype_info(module):
 	if page_meta.has_field('beta'):
 		page_fields += ["beta"]
 		
-	doctype_info += frappe.get_all("Page", filters={
+	pages = frappe.get_all("Page", filters={
 		"module": module
-	}, or_filters={
-		"ifnull(restrict_to_domain, '')": "",
-		"restrict_to_domain": ("in", active_domains)
-	}, fields=page_fields)
+	}, or_filters=[
+		["restrict_to_domain", "is", "not set"], ["restrict_to_domain", "in", active_domains or [""]]
+	], fields=page_fields)
+	for d in pages:
+		d.type = "Page"
+	doctype_info += pages
 
 
-	dashboard_fields = ["'Dashboard' as type","name","dashboard_name as label","'Dashboard' as document_type"]
-	doctype_info += frappe.get_all("Dashboard", filters={
+	dashboard_fields = ["name", "dashboard_name as label"]
+	dashboards = frappe.get_all("Dashboard", filters={
 		"module": module
 	}, fields=dashboard_fields)
+	for d in dashboards:
+		d.type = d.document_type = "Dashboard"
+	doctype_info += dashboards
 
 	for d in doctype_info:
 		d['document_type'] = d.get('document_type') or ""
@@ -392,8 +396,8 @@ def apply_permissions(data):
 	user = frappe.get_user()
 	user.build_permissions()
 
-	allowed_pages = get_allowed_pages()
-	allowed_reports = get_allowed_reports()
+	allowed_pages = DeskViews.get_allowed_pages()
+	allowed_reports = DeskViews.get_allowed_reports()
 
 	new_data = []
 	for section in data:

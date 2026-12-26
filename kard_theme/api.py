@@ -65,13 +65,13 @@ def get_app_index():
 		index = _build_app_index()
 		frappe.cache().set_value(APP_INDEX_KEY, index)
 
-	from frappe.boot import get_allowed_pages, get_allowed_reports
+	from frappe.desk.desk_views import DeskViews
 
 	user = frappe.get_user()
 	user.build_permissions()
 	can_read = set(user.can_read)
-	allowed_reports = get_allowed_reports(cache=True)
-	allowed_pages = get_allowed_pages(cache=True)
+	allowed_reports = DeskViews.get_allowed_reports(cache=True)
+	allowed_pages = DeskViews.get_allowed_pages(cache=True)
 
 	return {
 		"version": get_app_index_version(),

@@ -4,8 +4,7 @@ import frappe
 from frappe import _
 import json
 from frappe.model.document import Document
-from frappe.boot import get_allowed_pages, get_allowed_reports
-from six import iteritems, string_types
+from frappe.desk.desk_views import DeskViews
 from kard_theme.kard_theme.doctype.kard_desktop_icon.kard_desktop_icon import is_icon_blocked
 
 class KardPinnedEntry(Document):
@@ -40,18 +39,18 @@ def get_pinned_icons(user=None):
 			filters={'is_global': 1})
 
 		active_domains = frappe.get_active_domains()
-		blocked_doctypes = frappe.get_all("DocType", filters={
-			"ifnull(restrict_to_domain, '')": ("not in", ",".join(active_domains))
-		}, fields=["name"])
+		blocked_doctypes = frappe.get_all("DocType", filters=[
+			["restrict_to_domain", "is", "set"], ["restrict_to_domain", "not in", active_domains or [""]]
+		], fields=["name"])
 		blocked_doctypes = [ d.get("name") for d in blocked_doctypes ]
-		domain_blocked_modules	= frappe.get_all("Module Def", filters={
-			"ifnull(restrict_to_domain, '')": ("not in", ",".join(active_domains))
-		}, fields=["name"])
+		domain_blocked_modules	= frappe.get_all("Module Def", filters=[
+			["restrict_to_domain", "is", "set"], ["restrict_to_domain", "not in", active_domains or [""]]
+		], fields=["name"])
 		domain_blocked_modules = [ d.get("name") for d in domain_blocked_modules ]
 		user_blocked_modules = frappe.get_doc('User', user).get_blocked_modules()
 		blocked_modules = domain_blocked_modules + user_blocked_modules
-		allowed_pages = get_allowed_pages()
-		allowed_reports = get_allowed_reports()
+		allowed_pages = DeskViews.get_allowed_pages()
+		allowed_reports = DeskViews.get_allowed_reports()
 
 		def process_icons(icons_list):
 			for icon in icons_list:
