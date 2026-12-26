@@ -1028,13 +1028,13 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
   body.kard-has-topbar .form-tabs-sticky-up,
   body.kard-has-topbar .form-tabs-sticky-down,
   body.kard-has-topbar .form-tabs-sticky-down.show-navbar {
-    top: calc(var(--kard-topbar-h) + var(--page-head-height) - 1px);
+    top: calc(var(--kard-topbar-h) + var(--kard-head-h, var(--page-head-height)) - 1px);
   }
   body.kard-has-topbar[data-route^="Form"] .layout-side-section,
   body.kard-has-topbar[data-route^="Form"] .layout-main > .attachment-preview,
   body.kard-has-topbar .print-preview-sidebar {
-    top: calc(var(--kard-topbar-h) + var(--page-head-height)) !important;
-    height: calc(100vh - var(--kard-topbar-h) - var(--page-head-height)) !important;
+    top: calc(var(--kard-topbar-h) + var(--kard-head-h, var(--page-head-height))) !important;
+    height: calc(100vh - var(--kard-topbar-h) - var(--kard-head-h, var(--page-head-height))) !important;
   }
   body.kard-has-topbar .report-view .layout-main-section {
     height: calc(100vh - var(--kard-topbar-h) - var(--page-head-height));

@@ -3,6 +3,7 @@
 //  - the module menu starts closed, so lists and tables get its width
 //  - form header: click the title to rename it, the document ID, Print, Attachments (with a count) and a
 //    button for the side panel. The panel starts closed and each browser remembers the choice.
+//  - item table columns wide enough to read
 // Loaded after kard_desk16.js. Phones keep Frappe's own layout.
 (function () {
 	const settings = (frappe.boot && frappe.boot.kard_settings) || {};
@@ -97,7 +98,40 @@
 		};
 	}
 
+	// ------------------------------------------------------------------ item tables
+
+	// v16 turns the old "columns: 1" into 60px, too narrow for a price or a date. Widths a user dragged stay.
+	const FLOOR = { Currency: 120, Date: 110, Datetime: 150, Float: 90, Int: 80, Percent: 90, Check: 60 };
+	const control = frappe.ui.form.ControlTable && frappe.ui.form.ControlTable.prototype;
+	if (control && !control.__kard_widths) {
+		control.__kard_widths = true;
+		const original = control.make;
+		control.make = function (...args) {
+			const out = original.apply(this, args);
+			const grid = this.grid && Object.getPrototypeOf(this.grid);
+			if (grid && grid.get_column_width && !grid.__kard_widths) {
+				grid.__kard_widths = true;
+				const width_of = grid.get_column_width;
+				grid.get_column_width = function (df) {
+					const width = width_of.call(this, df);
+					if (cint(df.width) >= 60) return width;
+					return Math.max(width, FLOOR[df.fieldtype] || (cint(df.columns) === 1 ? 100 : 140));
+				};
+				this.grid.visible_columns = [];
+			}
+			return out;
+		};
+	}
+
 	// ------------------------------------------------------------------ form header
+
+	// many buttons wrap onto a second line: what is pinned under the header follows its real height
+	const head_size =
+		window.ResizeObserver &&
+		new ResizeObserver((entries) => {
+			const shown = entries.map((e) => e.target).find((el) => el.offsetParent && el.offsetHeight);
+			if (shown) document.body.style.setProperty("--kard-head-h", shown.offsetHeight + "px");
+		});
 
 	const can_edit_title = (frm) =>
 		!!(frm && !frm.is_new() && frm.toolbar && (frm.toolbar.is_title_editable() || frm.toolbar.can_rename()));
@@ -122,6 +156,7 @@
 		const head = page.wrapper.find(".page-head").first();
 		if (!head.length) return;
 
+		if (head_size) head_size.observe(head[0]);
 		page.sidebar && page.sidebar.css("display", ""); // shown or hidden by the body class
 
 		const saved = !frm.is_new();
