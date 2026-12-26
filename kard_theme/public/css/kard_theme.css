@@ -1028,6 +1028,22 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
     transition: clip-path 0.12s ease-in, visibility 0s 0.12s;
   }
   body.kard16.kard-menu-wait .body-sidebar-container { display: none !important; }
+  /* the page dims behind it; the icon rail stays lit and usable */
+  body.kard16.dock-pinned.dock-active::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1019;
+    background: rgba(0, 0, 0, 0.3); /* as Frappe's own on phones */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.12s ease-in, visibility 0s 0.12s;
+  }
+  body.kard16.dock-pinned.dock-active:not(.kard-menu-wait):has(.body-sidebar-container.expanded:not(.sidebar-hidden))::before {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.12s ease-out;
+  }
   body.kard16.dock-pinned.dock-active .sidebar-edge,
   body.kard16.dock-pinned.dock-active .sidebar-collapse-arrow { display: none; }
 }
@@ -1039,7 +1055,6 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
   body.kard16 .form-tabs-sticky-down.show-navbar {
     top: calc(var(--kard-head-h, var(--page-head-height)) - 1px);
   }
-  body.kard16[data-route^="Form"] .layout-side-section,
   body.kard16[data-route^="Form"] .layout-main > .attachment-preview {
     top: var(--kard-head-h, var(--page-head-height)) !important;
     height: calc(100vh - var(--kard-head-h, var(--page-head-height))) !important;
@@ -1048,9 +1063,12 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
   /* the form's side panel lies over the page and takes no width */
   body.kard16[data-route^="Form"] .layout-side-section:has(> .form-sidebar) {
     position: fixed;
+    top: 0 !important;
     right: 0;
-    z-index: 5;
+    z-index: 1032; /* over the icon rail (1030), under a dialog it opens (1040 and up) */
     width: 300px;
+    height: 100vh !important;
+    max-height: none !important;
     min-width: 0;
     max-width: none;
     background: var(--fg-color);
@@ -1065,6 +1083,21 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
     transition: clip-path 0.12s ease-out;
   }
   body.kard16[data-route^="Form"] .layout-side-section > .form-sidebar { width: 100%; }
+  body.kard16::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1031;
+    background: rgba(0, 0, 0, 0.3); /* as Frappe's own on phones */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.12s ease-in, visibility 0s 0.12s;
+  }
+  body.kard16.kard-form-panel[data-route^="Form"]::after {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.12s ease-out;
+  }
   body.kard16[data-route^="Form"] .layout-main-section-wrapper { width: 100%; flex: 1 1 100%; }
 }
 

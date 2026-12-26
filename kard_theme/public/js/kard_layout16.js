@@ -119,7 +119,7 @@
 	document.body.addEventListener(
 		"wheel",
 		(e) => {
-			if (e.target !== document.body || e.ctrlKey) return;
+			if (e.target !== document.body || e.ctrlKey || panel_shown() || (menu() && menu().sidebar_expanded)) return;
 			const main = document.querySelector(".main-section");
 			main && main.scrollBy(0, e.deltaMode ? e.deltaY * 40 : e.deltaY);
 		},
