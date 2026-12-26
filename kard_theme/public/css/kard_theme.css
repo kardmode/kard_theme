@@ -1017,16 +1017,15 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
   }
   body.kard16.dock-pinned.dock-active .body-sidebar-container:not(.expanded) .body-sidebar,
   body.kard16.dock-pinned.dock-active .body-sidebar-container.sidebar-hidden .body-sidebar {
-    transform: translateX(-100%);
-    clip-path: inset(0 -40px 0 100%); /* never seen left of the rail, where big screens have empty space */
+    clip-path: inset(0 -40px 0 100%); /* unrolls from the rail: a slide would show in the empty space of a big screen */
     visibility: hidden;
   }
   /* only while someone opens or closes it */
   body.kard16.kard-menu-slide.dock-pinned.dock-active .body-sidebar-container .body-sidebar {
-    transition: transform 0.12s ease-out, clip-path 0.12s ease-out;
+    transition: clip-path 0.12s ease-out;
   }
   body.kard16.kard-menu-slide.dock-pinned.dock-active .body-sidebar-container.sidebar-hidden .body-sidebar {
-    transition: transform 0.12s ease-in, clip-path 0.12s ease-in, visibility 0s 0.12s;
+    transition: clip-path 0.12s ease-in, visibility 0s 0.12s;
   }
   body.kard16.kard-menu-wait .body-sidebar-container { display: none !important; }
   body.kard16.dock-pinned.dock-active .sidebar-edge,
@@ -1056,16 +1055,14 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
     max-width: none;
     background: var(--fg-color);
     box-shadow: var(--shadow-xl, 0 8px 24px rgba(0, 0, 0, 0.15));
-    transform: translateX(100%);
-    clip-path: inset(0 100% 0 -40px);
+    clip-path: inset(0 0 0 100%);
     visibility: hidden;
-    transition: transform 0.12s ease-in, clip-path 0.12s ease-in, visibility 0s 0.12s;
+    transition: clip-path 0.12s ease-in, visibility 0s 0.12s;
   }
   body.kard16.kard-form-panel[data-route^="Form"] .layout-side-section:has(> .form-sidebar) {
-    transform: none;
     clip-path: inset(0 0 0 -40px);
     visibility: visible;
-    transition: transform 0.12s ease-out, clip-path 0.12s ease-out;
+    transition: clip-path 0.12s ease-out;
   }
   body.kard16[data-route^="Form"] .layout-side-section > .form-sidebar { width: 100%; }
   body.kard16[data-route^="Form"] .layout-main-section-wrapper { width: 100%; flex: 1 1 100%; }
