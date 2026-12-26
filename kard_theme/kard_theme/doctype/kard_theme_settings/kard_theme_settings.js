@@ -7,6 +7,8 @@ frappe.ui.form.on('Kard Theme Settings', {
 	},
 	
 	refresh: function(frm) {
+		// v16's own icon bar on the left replaced it
+		frm.toggle_display('enable_new_global_sidebar', false);
 	},
 	
 	clear_user_icons: function(frm) {
