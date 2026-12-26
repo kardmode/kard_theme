@@ -178,10 +178,14 @@
 			clearTimeout(give_back);
 			return {
 				header: panel.$header.addClass("kard-in-sheet"),
-				content: () => panel.$body[0],
+				content: (sheet) => {
+					panel.hide = () => sheet.close(); // its own close button, and picking a notification
+					return panel.$body[0];
+				},
 				height: "full",
 				on_open: () => panel.opts.on_open && panel.opts.on_open(),
 				on_close: () => {
+					delete panel.hide;
 					// once the sheet has slid away
 					give_back = setTimeout(() => {
 						panel.$panel.append(panel.$header.removeClass("kard-in-sheet"), panel.$body);
