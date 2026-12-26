@@ -89,13 +89,17 @@
 		const user_menu = sidebar_proto.user_menu_options;
 		sidebar_proto.user_menu_options = function () {
 			const groups = user_menu.call(this);
-			const help = {
-				name: "help",
-				label: __("Help"),
-				icon: "info",
-				// read on every open: part of it is about the page you are on
-				submenu: () => (this.sidebar_header ? this.sidebar_header.get_help_siblings() : []),
-			};
+			// read on every open: part of it is about the page you are on
+			const links = () => (this.sidebar_header ? this.sidebar_header.get_help_siblings() : []);
+			const help = { name: "help", label: __("Help"), icon: "info", submenu: links };
+			// the phone Profile page lists these rows but opens no submenus
+			if (frappe.is_mobile()) {
+				delete help.submenu;
+				help.onclick = () =>
+					frappe
+						.require(["bottom_sheet.bundle.js", "bottom_sheet.bundle.css"])
+						.then(() => new frappe.ui.BottomSheet({ title: __("Help"), options: links() }).open());
+			}
 			groups.splice(Math.max(groups.length - 1, 0), 0, { group: "", options: [help] });
 			return groups;
 		};
@@ -106,10 +110,12 @@
 	// Start has the search box too, so it takes the Search tab's place
 	function start_tab(nav) {
 		const tab = nav && nav.tabs && nav.tabs.find((t) => t.name === "search");
-		if (!tab || !start_on() || tab.el.classList.contains("kard-start-tab")) return;
+		if (!tab || !start_on()) return;
 		tab.el.classList.add("kard-start-tab");
 		tab.el.setAttribute("label", __("Start"));
-		tab.el.querySelector("svg use")?.setAttribute("href", "#icon-grid"); // the rest is drawn by the element
+		// the element draws itself a moment later; only the picture is changed
+		const picture = () => tab.el.querySelector("svg use")?.setAttribute("href", "#icon-grid");
+		customElements.whenDefined("frappe-mobile-nav-item").then(() => setTimeout(picture, 50));
 	}
 	document.addEventListener(
 		"click",
