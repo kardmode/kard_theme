@@ -20,6 +20,7 @@ app_include_css = [
 	"/assets/kard_theme/css/kard_start.css",
 ]
 app_include_js = [
+	"/assets/kard_theme/js/kard_desk16.js",
 	"/assets/kard_theme/js/kard_theme.js",
 	"/assets/kard_theme/js/folder_widget.js",
 	"/assets/kard_theme/js/kard_start.js",

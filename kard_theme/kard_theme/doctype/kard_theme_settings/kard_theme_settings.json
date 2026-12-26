@@ -11,6 +11,8 @@
   "section_break_2",
   "hide_default_desktop",
   "use_custom_home_page",
+  "home_workspace",
+  "show_apps_screen",
   "enable_bookmarks",
   "enable_bookmark_sorting",
   "enable_module_header",
@@ -100,6 +102,20 @@
    "fieldtype": "Check",
    "hidden": 1,
    "label": "Use Custom Home Page"
+  },
+  {
+   "fieldname": "home_workspace",
+   "fieldtype": "Link",
+   "label": "Home Workspace",
+   "options": "Workspace",
+   "description": "Opened after login and by the logo. Empty: the workspace called Home. A user's own Default Workspace comes first."
+  },
+  {
+   "default": "0",
+   "fieldname": "show_apps_screen",
+   "fieldtype": "Check",
+   "label": "Open the Apps Screen Instead",
+   "description": "Frappe's own start page with one icon per app."
   },
   {
    "default": "0",
@@ -207,7 +223,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-11-09 12:00:00.000000",
+ "modified": "2026-12-27 02:30:00.000000",
  "modified_by": "Administrator",
  "module": "Kard Theme",
  "name": "Kard Theme Settings",

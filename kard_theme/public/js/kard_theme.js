@@ -322,6 +322,7 @@ $.extend(frappe.desktop, {
 
 			if (!existingSpan) {
 				var navbarBrand = document.querySelector('.navbar-brand.navbar-home');
+				if (!navbarBrand) return; // v16 has no navbar: kard_desk16.js puts Start on the rail
 
 				var globalMenuSpan = document.createElement('span');
 				globalMenuSpan.id = 'globalmenu';
