@@ -1117,6 +1117,11 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
   }
 }
 
+/* the preview takes what the settings leave; Frappe gives it 80% of the page, which ran off the window */
+body.kard16 .layout-main:has(> .print-preview-sidebar) > .layout-main-section-wrapper {
+  flex: 1 1 0;
+  min-width: 0;
+}
 /* Print page: below a desktop's width the settings open over the page (js/kard_layout16.js) */
 .kard-print-settings { display: none; }
 @media (max-width: 991.98px) {
