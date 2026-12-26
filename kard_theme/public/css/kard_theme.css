@@ -1088,6 +1088,20 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
   body.kard16 #page-Workspaces .page-icon-group:not(.hide) { display: inline-flex !important; }
 }
 
+/* Big screens: the whole desk, icon rail and header buttons included, keeps to one width in the middle, the same on
+   every page so nothing jumps. "Full width" in a person's own settings turns it off. */
+@media (min-width: 1681px) {
+  body.kard16.dock-pinned.dock-active:not(.full-width) {
+    --kard-gutter: calc((100vw - 1680px) / 2);
+    padding-left: var(--kard-gutter);
+  }
+  /* the space on the right belongs to the scrolling part, so the scrollbar stays at the window's edge */
+  body.kard16.dock-pinned.dock-active:not(.full-width) > .main-section { padding-right: var(--kard-gutter); }
+  body.kard16.dock-pinned.dock-active:not(.full-width)[data-route^="Form"] .layout-side-section:has(> .form-sidebar) {
+    right: var(--kard-gutter);
+  }
+}
+
 /* the notification list in a phone's sheet, which closes by a swipe or a tap outside */
 .kard-in-sheet { width: 100%; }
 

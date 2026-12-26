@@ -115,6 +115,17 @@
 	}
 	$(document).on("app_ready page-change", () => setTimeout(add_menu_button, 0));
 
+	// big screens: the empty space left of the desk scrolls the page too
+	document.body.addEventListener(
+		"wheel",
+		(e) => {
+			if (e.target !== document.body || e.ctrlKey) return;
+			const main = document.querySelector(".main-section");
+			main && main.scrollBy(0, e.deltaMode ? e.deltaY * 40 : e.deltaY);
+		},
+		{ passive: true }
+	);
+
 	// ------------------------------------------------------------------ Help: from the module menu to the user menu
 
 	const help_links = (sidebar) => (sidebar.sidebar_header ? sidebar.sidebar_header.get_help_siblings() : []);
