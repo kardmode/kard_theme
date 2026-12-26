@@ -996,6 +996,7 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
     opacity: 1;
     transition: none;
   }
+  body.kard16.dock-pinned.dock-active .body-sidebar-container:not(.expanded) .body-sidebar,
   body.kard16.dock-pinned.dock-active .body-sidebar-container.sidebar-hidden .body-sidebar {
     transform: translateX(-100%);
     visibility: hidden;

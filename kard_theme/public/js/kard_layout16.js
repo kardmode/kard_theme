@@ -67,6 +67,15 @@
 	document.addEventListener("keydown", (e) => e.key === "Escape" && close_menu());
 	frappe.router && frappe.router.on && frappe.router.on("change", close_menu);
 
+	// Frappe keeps the phone's folded menu when the window grows (and the other way round): close it afresh
+	window.matchMedia("(min-width: 768px)").addEventListener("change", () => {
+		const sidebar = menu();
+		if (!sidebar || !sidebar.wrapper) return;
+		sidebar.sidebar_expanded = false;
+		sidebar.apply_expanded_state();
+		if (sidebar.prevent_scroll) sidebar.prevent_scroll(); // an open phone menu locks the page's scrolling
+	});
+
 	function add_menu_button() {
 		const head = $(frappe.container && frappe.container.page).find(".page-head").first();
 		if (!head.length || head.find(".kard-menu-btn").length) return;
