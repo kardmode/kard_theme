@@ -1,9 +1,10 @@
 // Frappe v16 layout, closer to what we had on v15:
 //  - the module menu is an overlay: a button at the top of the icon rail opens it, picking something closes it
 //  - Help is in the user menu
-//  - phones: Start in the tab bar, and a Start button on forms, which have no tab bar
+//  - phones: Start in the tab bar, and a Start button on forms, which have no tab bar; Notifications and
+//    Profile open over the page instead of leaving it
 //  - form header: click the title to rename it, the document ID, Print, Attachments (with a count) and a
-//    button for the side panel. The panel starts closed and each browser remembers the choice.
+//    button for the side panel, which lies over the page like the module menu
 //  - item table columns wide enough to read
 // Loaded after kard_desk16.js.
 (function () {
@@ -116,6 +117,7 @@
 
 	// ------------------------------------------------------------------ Help: from the module menu to the user menu
 
+	const help_links = (sidebar) => (sidebar.sidebar_header ? sidebar.sidebar_header.get_help_siblings() : []);
 	const header_proto = frappe.ui.SidebarHeader && frappe.ui.SidebarHeader.prototype;
 	if (header_proto && header_proto.system_items && sidebar_proto && !header_proto.__kard_help) {
 		header_proto.__kard_help = true;
@@ -127,15 +129,12 @@
 		sidebar_proto.user_menu_options = function () {
 			const groups = user_menu.call(this);
 			// read on every open: part of it is about the page you are on
-			const links = () => (this.sidebar_header ? this.sidebar_header.get_help_siblings() : []);
+			const links = () => help_links(this);
 			const help = { name: "help", label: __("Help"), icon: "info", submenu: links };
 			// the phone Profile page lists these rows but opens no submenus
 			if (frappe.is_mobile()) {
 				delete help.submenu;
-				help.onclick = () =>
-					frappe
-						.require(["bottom_sheet.bundle.js", "bottom_sheet.bundle.css"])
-						.then(() => new frappe.ui.BottomSheet({ title: __("Help"), options: links() }).open());
+				help.onclick = () => open_sheet(() => ({ title: __("Help"), options: links() }));
 			}
 			groups.splice(Math.max(groups.length - 1, 0), 0, { group: "", options: [help] });
 			return groups;
@@ -164,6 +163,70 @@
 		},
 		true
 	);
+	// Notifications and Profile are pages of their own in Frappe, so a look at them left what you were doing
+	const open_sheet = (opts) =>
+		frappe
+			.require(["bottom_sheet.bundle.js", "bottom_sheet.bundle.css"])
+			.then(() => new frappe.ui.BottomSheet(opts()).open());
+
+	const notifications = () => frappe.ui.sidebar_panels && frappe.ui.sidebar_panels.get("notifications");
+	let give_back = null;
+	// the desktop's own notification list, lent to the sheet while it is open
+	function notifications_sheet() {
+		const panel = notifications();
+		return open_sheet(() => {
+			clearTimeout(give_back);
+			return {
+				header: panel.$header.addClass("kard-in-sheet"),
+				content: () => panel.$body[0],
+				height: "full",
+				on_open: () => panel.opts.on_open && panel.opts.on_open(),
+				on_close: () => {
+					// once the sheet has slid away
+					give_back = setTimeout(() => {
+						panel.$panel.append(panel.$header.removeClass("kard-in-sheet"), panel.$body);
+					}, 250);
+				},
+			};
+		});
+	}
+
+	function profile_sheet() {
+		const sidebar = menu();
+		const options = sidebar
+			.user_menu_options()
+			.map((group) => ({
+				...group,
+				options: group.options
+					.filter((o) => o.name !== "workspace-selector" && (!o.condition || o.condition()))
+					.map((o) => {
+						if (o.name === "settings") return { ...o, onclick: () => void frappe.set_route("profile") };
+						if (o.name === "help") return { ...o, onclick: undefined, submenu: () => help_links(sidebar) };
+						if (o.href) return { ...o, href: undefined, onclick: () => void frappe.set_route(o.href) };
+						return { ...o, onclick: () => void o.onclick() };
+					}),
+			}))
+			.filter((group) => group.options.length);
+		return open_sheet(() => ({ title: frappe.session.user_fullname, options }));
+	}
+
+	document.addEventListener(
+		"click",
+		(e) => {
+			const el = e.target.closest && e.target.closest("frappe-mobile-nav-item");
+			const tab = el && mobile_nav && (mobile_nav.tabs || []).find((t) => t.el === el);
+			if (!tab || e.ctrlKey || e.metaKey) return;
+			const open =
+				(tab.name === "notifications" && notifications() && notifications_sheet) ||
+				(tab.name === "profile" && menu() && profile_sheet);
+			if (!open) return;
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			open();
+		},
+		true
+	);
+
 	// the tab bar arrives later, and only on a phone-sized screen
 	let mobile_nav = frappe.ui.mobile_nav;
 	Object.defineProperty(frappe.ui, "mobile_nav", {
@@ -178,16 +241,29 @@
 
 	// ------------------------------------------------------------------ form side panel
 
-	const PANEL_KEY = "kard-form-panel";
-	const small = () => frappe.utils.is_xs() || frappe.utils.is_sm();
+	const small = () => window.innerWidth < 992; // below this Frappe has an overlay of its own
 
 	function show_panel(on) {
 		document.body.classList.toggle("kard-form-panel", on);
-		store.set(PANEL_KEY, on ? "1" : "0");
 		$(".kard-panel-btn").attr("aria-pressed", String(on));
 	}
 	const panel_shown = () => document.body.classList.contains("kard-form-panel");
-	document.body.classList.toggle("kard-form-panel", store.get(PANEL_KEY) === "1");
+	const close_panel = () => panel_shown() && show_panel(false);
+
+	// anything the panel itself opens (a dialog, a list of names, a preview) leaves it open
+	const PANEL_PARTS =
+		".layout-side-section, .kard-form-btns, .modal, .es-menu, .dropdown-menu, .popover, .es-popover, .awesomplete, .datepickers-container, .es-toast-container, .attachment-preview";
+	document.addEventListener(
+		"click",
+		(e) => {
+			if (e.target.closest && !e.target.closest(PANEL_PARTS)) close_panel();
+		},
+		true
+	);
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && !document.querySelector(".modal.show")) close_panel();
+	});
+	frappe.router && frappe.router.on && frappe.router.on("change", close_panel);
 
 	// Menu > Toggle Sidebar does the same as the button
 	const toolbar_proto = frappe.ui.form.Toolbar && frappe.ui.form.Toolbar.prototype;
@@ -253,6 +329,9 @@
 		frm.page.wrapper.find(".kard-attach-btn .kard-count").text(n || "").toggleClass("hide", !n);
 	}
 
+	// a form on a phone has no tab bar
+	const lacks_tab_bar = (frm) => frappe.is_mobile() && !frm.meta.issingle && notifications();
+
 	function form_header(frm) {
 		const page = frm && frm.page;
 		if (!page || !page.wrapper || frm.in_quick_entry) return;
@@ -261,6 +340,9 @@
 
 		if (head_size) head_size.observe(head[0]);
 		page.sidebar && page.sidebar.css("display", ""); // shown or hidden by the body class
+		if (lacks_tab_bar(frm)) {
+			page.add_menu_item(__("Notifications"), notifications_sheet, true).closest("li").addClass("visible-xs");
+		}
 
 		const saved = !frm.is_new();
 		const title = saved ? frappe.utils.html2text(cstr(frm.get_title())) : "";

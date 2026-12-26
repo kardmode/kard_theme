@@ -1044,8 +1044,27 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
     height: calc(100vh - var(--kard-head-h, var(--page-head-height))) !important;
   }
 
-  body[data-route^="Form"]:not(.kard-form-panel) .layout-side-section:has(> .form-sidebar) { display: none !important; }
-  body[data-route^="Form"]:not(.kard-form-panel) .layout-main-section-wrapper { width: 100%; flex: 1 1 100%; }
+  /* the form's side panel lies over the page and takes no width */
+  body.kard16[data-route^="Form"] .layout-side-section:has(> .form-sidebar) {
+    position: fixed;
+    right: 0;
+    z-index: 5;
+    width: 300px;
+    min-width: 0;
+    max-width: none;
+    background: var(--fg-color);
+    box-shadow: var(--shadow-xl, 0 8px 24px rgba(0, 0, 0, 0.15));
+    transform: translateX(110%);
+    visibility: hidden;
+    transition: transform 0.12s ease-in, visibility 0s 0.12s;
+  }
+  body.kard16.kard-form-panel[data-route^="Form"] .layout-side-section:has(> .form-sidebar) {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.12s ease-out;
+  }
+  body.kard16[data-route^="Form"] .layout-side-section > .form-sidebar { width: 100%; }
+  body.kard16[data-route^="Form"] .layout-main-section-wrapper { width: 100%; flex: 1 1 100%; }
 }
 
 @media (max-width: 992px) {
@@ -1068,6 +1087,9 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
 @media (max-width: 767.98px) {
   body.kard16 #page-Workspaces .page-icon-group:not(.hide) { display: inline-flex !important; }
 }
+
+/* the notification list in a phone's sheet, which closes by a swipe or a tap outside */
+.kard-in-sheet { width: 100%; }
 
 /* forms on a phone have no tab bar: Start sits in their header */
 .kard-start-form { display: none; }
