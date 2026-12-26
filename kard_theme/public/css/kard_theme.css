@@ -957,3 +957,8 @@ body.mini-sidebar-enabled #page-Workspaces .layout-side-section {
 .page-actions .custom-actions.hidden-md:not(.hide) {
   display: flex !important;
 }
+
+/* Start is on the rail; the side menu row is only for screens without one */
+body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
+  display: none;
+}

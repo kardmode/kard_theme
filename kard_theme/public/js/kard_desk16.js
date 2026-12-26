@@ -10,6 +10,11 @@
 
 	settings.enable_new_global_sidebar = 0; // the rail does this job now
 
+	// Side menus of the site's own modules (Custom Workspaces) belong to no app, and so get no rail: use ERPNext's.
+	const menus = frappe.boot.module_sidebars || {};
+	const has_erpnext = (frappe.boot.app_data || []).some((a) => a.app_name === "erpnext");
+	if (has_erpnext) Object.values(menus).forEach((menu) => menu && !menu.app && (menu.app = "erpnext"));
+
 	// ------------------------------------------------------------------ home
 
 	const DESK_ROOT = /^\/(desk|app)\/?$/;
