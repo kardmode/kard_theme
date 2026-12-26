@@ -1017,7 +1017,7 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
   }
   body.kard16.dock-pinned.dock-active .body-sidebar-container:not(.expanded) .body-sidebar,
   body.kard16.dock-pinned.dock-active .body-sidebar-container.sidebar-hidden .body-sidebar {
-    clip-path: inset(0 -40px 0 100%); /* unrolls from the rail: a slide would show in the empty space of a big screen */
+    clip-path: inset(0 100% 0 0); /* unrolls from the rail: a slide would show in the empty space of a big screen */
     visibility: hidden;
   }
   /* only while someone opens or closes it */
