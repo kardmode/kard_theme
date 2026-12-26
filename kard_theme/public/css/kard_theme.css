@@ -970,17 +970,7 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
 .kard-menu-btn { display: none; }
 
 @media (min-width: 768px) {
-  body.kard16.dock-pinned.dock-active .kard-menu-btn {
-    display: inline-flex;
-    flex: none;
-    margin-right: 6px;
-    padding: 6px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--text-color);
-  }
-  body.kard16.dock-pinned.dock-active .kard-menu-btn:hover { background: var(--control-bg); }
+  body.kard16.dock-pinned.dock-active .kard-menu-btn:not(.hide) { display: flex; }
 
   /* the module menu lies over the page and takes no width; Frappe slides it for half a second */
   body.kard16.dock-pinned.dock-active .body-sidebar-container .body-sidebar {
@@ -1028,6 +1018,27 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
 
   body[data-route^="Form"]:not(.kard-form-panel) .layout-side-section:has(> .form-sidebar) { display: none !important; }
   body[data-route^="Form"]:not(.kard-form-panel) .layout-main-section-wrapper { width: 100%; flex: 1 1 100%; }
+}
+
+@media (max-width: 992px) {
+  /* Frappe slides the form's side panel in from the left; its button and its place on a desktop are on the right */
+  body.kard16 .layout-side-section .overlay-sidebar {
+    left: auto;
+    right: 0;
+    transform: translateX(110%);
+    visibility: hidden;
+    transition: transform 0.15s ease-in-out, visibility 0s 0.15s;
+  }
+  body.kard16 .layout-side-section .overlay-sidebar.opened {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.15s ease-in-out;
+  }
+}
+
+/* Frappe hides a workspace's own menu (Edit, New, Manage) on small screens */
+@media (max-width: 767.98px) {
+  body.kard16 #page-Workspaces .page-icon-group:not(.hide) { display: inline-flex !important; }
 }
 
 /* forms on a phone have no tab bar: Start sits in their header */

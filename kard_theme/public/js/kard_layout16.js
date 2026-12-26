@@ -1,5 +1,5 @@
 // Frappe v16 layout, closer to what we had on v15:
-//  - the module menu is an overlay: a button in the page header opens it, picking something closes it
+//  - the module menu is an overlay: a button at the top of the icon rail opens it, picking something closes it
 //  - Help is in the user menu
 //  - phones: Start in the tab bar, and a Start button on forms, which have no tab bar
 //  - form header: click the title to rename it, the document ID, Print, Attachments (with a count) and a
@@ -96,14 +96,23 @@
 	});
 
 	function add_menu_button() {
-		const head = $(frappe.container && frappe.container.page).find(".page-head").first();
-		if (!head.length || head.find(".kard-menu-btn").length) return;
-		const label = __("Menu of this module");
-		$(`<button type="button" class="kard-menu-btn" aria-label="${label}" title="${label}">${icon("menu")}</button>`)
-			.on("click", () => menu() && menu().toggle_width())
-			.prependTo(head.find(".page-title").first());
+		const dock = document.querySelector("#desk-dock .dock-utilities");
+		if (!dock) return;
+		let btn = dock.querySelector(".kard-menu-btn");
+		if (!btn) {
+			const label = __("Menu of this module");
+			btn = $(
+				`<button type="button" class="dock-item kard-menu-btn" aria-label="${label}" title="${label}">
+					<span class="dock-item-icon">${icon("panel-left")}</span>
+				</button>`
+			).on("click", () => menu() && menu().toggle_width())[0];
+		}
+		if (dock.firstElementChild !== btn) dock.prepend(btn); // above Start, which is added on its own
+		const sidebar = menu();
+		// some pages have no module menu
+		btn.classList.toggle("hide", !!(sidebar && sidebar.page_allows_sidebar && !sidebar.page_allows_sidebar()));
 	}
-	$(document).on("app_ready page-change form-refresh", () => setTimeout(add_menu_button, 0));
+	$(document).on("app_ready page-change", () => setTimeout(add_menu_button, 0));
 
 	// ------------------------------------------------------------------ Help: from the module menu to the user menu
 
