@@ -962,3 +962,116 @@ body.mini-sidebar-enabled #page-Workspaces .layout-side-section {
 body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
   display: none;
 }
+
+/* ---- Frappe v16: top bar, form header buttons, form side panel (js/kard_topbar16.js) ---- */
+#kard-topbar { display: none; }
+
+@media (min-width: 992px) {
+  body.kard-has-topbar { --kard-topbar-h: 48px; }
+
+  #kard-topbar {
+    display: grid;
+    grid-template-columns: 1fr minmax(240px, 560px) 1fr;
+    align-items: center;
+    gap: 12px;
+    height: var(--kard-topbar-h);
+    padding: 0 12px;
+    background: var(--bg-color);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .main-section > header:has(#kard-topbar) {
+    position: sticky;
+    top: 0;
+    z-index: 7;
+  }
+  .kard-topbar-menu {
+    justify-self: start;
+    display: inline-flex;
+    padding: 7px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-color);
+  }
+  .kard-topbar-menu:hover { background: var(--control-bg); }
+  #kard-top-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--control-bg);
+    color: var(--text-muted);
+    font-size: 13px;
+    text-align: left;
+    cursor: text;
+  }
+  #kard-top-search:hover { border-color: var(--gray-400, #b8b8b8); }
+  #kard-top-search span { flex: 1; }
+  #kard-top-search kbd {
+    padding: 1px 5px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-color);
+    color: var(--text-muted);
+    font-size: 11px;
+    box-shadow: none;
+  }
+  /* the box replaces the rail's search button */
+  body.kard-has-topbar .dock .navbar-modal-search-mobile { display: none; }
+
+  /* everything Frappe pins under the page header moves down by the bar's height */
+  body.kard-has-topbar .page-head { top: var(--kard-topbar-h); }
+  body.kard-has-topbar .form-tabs-sticky-up,
+  body.kard-has-topbar .form-tabs-sticky-down,
+  body.kard-has-topbar .form-tabs-sticky-down.show-navbar {
+    top: calc(var(--kard-topbar-h) + var(--page-head-height) - 1px);
+  }
+  body.kard-has-topbar[data-route^="Form"] .layout-side-section,
+  body.kard-has-topbar[data-route^="Form"] .layout-main > .attachment-preview,
+  body.kard-has-topbar .print-preview-sidebar {
+    top: calc(var(--kard-topbar-h) + var(--page-head-height)) !important;
+    height: calc(100vh - var(--kard-topbar-h) - var(--page-head-height)) !important;
+  }
+  body.kard-has-topbar .report-view .layout-main-section {
+    height: calc(100vh - var(--kard-topbar-h) - var(--page-head-height));
+  }
+  body.kard-has-topbar .kanban-v2-container {
+    height: calc(100vh - var(--kard-topbar-h) - var(--page-head-height) - var(--margin-md));
+  }
+
+  body[data-route^="Form"]:not(.kard-form-panel) .layout-side-section:has(> .form-sidebar) { display: none !important; }
+  body[data-route^="Form"]:not(.kard-form-panel) .layout-main-section-wrapper { width: 100%; flex: 1 1 100%; }
+}
+
+.kard-form-btns { display: inline-flex; align-items: center; gap: 2px; }
+.kard-form-btns button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-color);
+}
+.kard-form-btns button:hover,
+.kard-form-btns button[aria-pressed="true"] { background: var(--control-bg); }
+.kard-form-btns .kard-count { font-size: 12px; font-weight: 500; }
+.kard-doc-id {
+  flex: none;
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.kard-doc-id:hover { color: var(--text-color); }
+.kard-title-editable .es-breadcrumbs__item[aria-current="page"] { cursor: pointer; }
+.kard-title-editable .es-breadcrumbs__item[aria-current="page"]:hover { text-decoration: underline; }

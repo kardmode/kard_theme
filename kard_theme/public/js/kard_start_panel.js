@@ -657,12 +657,15 @@ frappe.provide("frappe.kard_start");
 
 		position() {
 			const el = this.$el[0];
-			const navbar = document.querySelector(".navbar");
-			const top = navbar ? Math.round(navbar.getBoundingClientRect().bottom) : 8;
+			const navbar = document.querySelector("#kard-topbar, .navbar");
+			const top = Math.round((navbar && navbar.getBoundingClientRect().bottom) || 8);
 			el.style.setProperty("--ks-top", top + "px");
 
 			// compact: sit over the navbar search box, like its old dropdown
-			const box = document.querySelector(".search-bar:not(.hidden)") || document.getElementById("navbar-search");
+			const box =
+				document.getElementById("kard-top-search") ||
+				document.querySelector(".search-bar:not(.hidden)") ||
+				document.getElementById("navbar-search");
 			const r = box && box.getBoundingClientRect();
 			if (r && r.width) {
 				const width = Math.min(Math.max(r.width + 24, 560), window.innerWidth - 32);
@@ -671,7 +674,7 @@ frappe.provide("frappe.kard_start");
 				el.style.setProperty("--ks-c-top", Math.max(4, r.top - 8) + "px");
 				el.style.setProperty("--ks-c-width", width + "px");
 			} else {
-				el.style.setProperty("--ks-c-left", "50%");
+				el.style.setProperty("--ks-c-left", "max(16px, calc(50% - 300px))"); // centred: 600px wide
 				el.style.setProperty("--ks-c-top", top + 8 + "px");
 				el.style.setProperty("--ks-c-width", "min(600px, calc(100vw - 32px))");
 			}
