@@ -109,7 +109,7 @@
 		if (!tab || !start_on() || tab.el.classList.contains("kard-start-tab")) return;
 		tab.el.classList.add("kard-start-tab");
 		tab.el.setAttribute("label", __("Start"));
-		tab.el.innerHTML = frappe.utils.icon("grid", "md");
+		tab.el.querySelector("svg use")?.setAttribute("href", "#icon-grid"); // the rest is drawn by the element
 	}
 	document.addEventListener(
 		"click",
