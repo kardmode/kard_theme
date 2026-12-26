@@ -1075,3 +1075,11 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
 .kard-doc-id:hover { color: var(--text-color); }
 .kard-title-editable .es-breadcrumbs__item[aria-current="page"] { cursor: pointer; }
 .kard-title-editable .es-breadcrumbs__item[aria-current="page"]:hover { text-decoration: underline; }
+
+@media (min-width: 992px) {
+  /* v16 stops forms at 900px, which squeezes the item tables: use the screen */
+  body.kard-has-topbar { --page-max-width: 1600px; }
+
+  /* a rule in the site's Print Style makes this box scroll on its own, so nothing inside it can stay pinned */
+  body.kard-has-topbar .container.page-body { overflow: visible; }
+}
