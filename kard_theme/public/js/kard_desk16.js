@@ -125,6 +125,19 @@
 	}
 	$(document).on("app_ready page-change", () => setTimeout(add_start_button, 0));
 
+	// a module button that only opens the home page repeats Home (ERPNext's Setup, whose first page is Home)
+	const dock_proto = frappe.ui.Dock && frappe.ui.Dock.prototype;
+	if (dock_proto && dock_proto.make_dock_item && !dock_proto.__kard_no_repeat) {
+		dock_proto.__kard_no_repeat = true;
+		const make = dock_proto.make_dock_item;
+		dock_proto.make_dock_item = function (entry) {
+			const opens = entry && this.sidebar.dock_entry_route(entry);
+			const home = start_on() && home_workspace();
+			if (opens && home && opens.split("/").pop() === frappe.router.slug(home)) return null;
+			return make.apply(this, arguments);
+		};
+	}
+
 	// ------------------------------------------------------------------ user menu
 
 	const proto = frappe.ui.Sidebar && frappe.ui.Sidebar.prototype;
