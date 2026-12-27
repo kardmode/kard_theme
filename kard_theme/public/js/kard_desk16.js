@@ -107,9 +107,9 @@
 			home.prependTo(dock);
 			name_tile(home[0], __("Home"));
 
-			// the profile button stood at the foot of the rail, far away on a tall screen
+			// the profile button stood at the foot of the rail, far away on a tall screen; now it ends the top group
 			const user = document.querySelector("#desk-dock > .dock-user");
-			if (user) home.after(user);
+			if (user) dock.append(user);
 		}
 		document.body.classList.toggle("kard-start-searches", takes_search());
 		// a module without a rail shows the same buttons as rows of its side menu
