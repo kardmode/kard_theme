@@ -158,7 +158,7 @@ def pin_user_icon(args=None):
 		workspace_icon = None
 		if userdefined_icon:
 			workspace_icon = frappe.get_value('Workspace', {'module': userdefined_icon.module}, 
-				fields, as_dict=True)
+				fields, as_dict=True, order_by="modified desc")
 
 		module_icon = frappe._dict()
 		module_icon.color = color or (workspace_icon and workspace_icon.get("kard_theme_color")) or '#FFE8CD'
