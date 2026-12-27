@@ -108,8 +108,8 @@
 				</button>`
 			).on("click", () => menu() && menu().toggle_width())[0];
 		}
-		// under Home, which is added on its own
-		const home = dock.querySelector(".kard-home-dock");
+		// under Home and the profile button, which are added on their own
+		const home = dock.querySelector(".dock-user") || dock.querySelector(".kard-home-dock");
 		if (home ? home.nextElementSibling !== btn : dock.firstElementChild !== btn) {
 			home ? home.after(btn) : dock.prepend(btn);
 		}
