@@ -1,1 +1,6 @@
+[pre_model_sync]
 kard_theme.patches.copy_start_menu_site_config
+kard_theme.patches.save_workspace_edits
+
+[post_model_sync]
+kard_theme.patches.restore_workspace_edits

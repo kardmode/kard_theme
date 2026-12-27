@@ -141,7 +141,16 @@ doc_events = {
 # Overriding Whitelisted Methods
 # ------------------------------
 #
+# Edits of an app's workspace page are kept apart from it, so updates cannot replace them (workspace_edits.py)
+before_request = ["kard_theme.workspace_edits.apply_patches"]
+
 override_whitelisted_methods = {
+	"frappe.desk.doctype.workspace.workspace.save_page": "kard_theme.workspace_edits.save_page",
+	"frappe.desk.doctype.workspace.workspace.update_page": "kard_theme.workspace_edits.update_page",
+	"frappe.desk.doctype.workspace.workspace.get_workspace_settings": "kard_theme.workspace_edits.get_workspace_settings",
+	"frappe.desk.doctype.workspace.workspace.update_workspace_settings": "kard_theme.workspace_edits.update_workspace_settings",
+	"frappe.desk.doctype.workspace.workspace.set_workspace_module": "kard_theme.workspace_edits.set_workspace_module",
+	"frappe.desk.doctype.workspace.workspace.delete_page": "kard_theme.workspace_edits.delete_page",
 	# "frappe.desk.moduleview.get": "kard_theme.kard_theme.doctype.kard_theme_settings.kard_theme_settings.get",
 	# "frappe.desk.moduleview.get_desktop_settings": "kard_theme.kard_theme.doctype.kard_theme_settings.kard_theme_settings.get_desktop_settings",
 }
