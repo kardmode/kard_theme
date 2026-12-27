@@ -162,11 +162,11 @@ frappe.provide("frappe.kard_start");
 	// ------------------------------------------------------------------ workspaces
 
 	function get_workspaces(catalogue) {
-		// keep the sidebar order people already set (sequence in boot), private ones last
-		const order = new Map((frappe.boot.allowed_workspaces || []).map((w, i) => [w.name, i]));
+		// Home first, then A to Z, private ones last
+		const is_home = (w) => (w.name === "Home" && !w.is_private ? 1 : 0);
 		return catalogue
 			.filter((i) => i.type === "workspace")
-			.sort((a, b) => (a.is_private - b.is_private) || ((order.get(a.name) ?? 999) - (order.get(b.name) ?? 999)));
+			.sort((a, b) => a.is_private - b.is_private || is_home(b) - is_home(a) || a.label.localeCompare(b.label));
 	}
 
 	// ------------------------------------------------------------------ recent
