@@ -341,6 +341,8 @@
 		wanted.reverse().forEach((label) =>
 			rows.filter((i, li) => $(li).find(".menu-item-label").text().trim() === label).prependTo(page.menu)
 		);
+		// v16 leaves its phone divider after the last row
+		page.menu.children(".dropdown-divider").first().insertAfter(page.menu.children("li").eq(2));
 	}
 	$(document).on("page-change", () => {
 		print_button();
