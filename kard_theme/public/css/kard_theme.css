@@ -994,6 +994,20 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
   display: none;
 }
 
+/* Start stands where the logo was, in the logo's blue; darker while its menu is open */
+.kard-start-dock { display: none; }
+.dock.dock-owns-utilities .dock-logo:has(.kard-start-dock) .shell-header { display: none; }
+.dock.dock-owns-utilities .kard-start-dock {
+  display: flex;
+  background: #0b74d1;
+  color: #fff;
+}
+.dock.dock-owns-utilities .kard-start-dock:hover { background: #0963b4; color: #fff; }
+body.kard-start-open .dock.dock-owns-utilities .kard-start-dock { background: #074a87; }
+.kard-start-dock .icon { width: 20px; height: 20px; }
+/* Start has the search box */
+body.kard-start-searches #desk-dock .navbar-modal-search-mobile { display: none; }
+
 /* ---- Frappe v16: module menu, form header buttons, form side panel (js/kard_layout16.js) ---- */
 .kard-menu-btn { display: none; }
 

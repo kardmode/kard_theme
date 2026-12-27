@@ -2,7 +2,8 @@
 // user menu at the bottom left. Loaded before the other theme files.
 //  - /desk opens a workspace instead of the Apps screen (Kard Theme Settings > Home Workspace)
 //  - Frappe's rail replaces the mini sidebar
-//  - Start button on the rail; the search button and Ctrl+K open the Start menu
+//  - Start takes the logo's place at the top of the rail, with Home under it; Ctrl+K opens Start, which has the
+//    search box, so the rail's own Search button goes
 //  - tabbed forms switch in the user menu
 (function () {
 	const settings = (frappe.boot && frappe.boot.kard_settings) || {};
@@ -77,20 +78,36 @@
 		true
 	);
 
+	// the same name bubble as the rail's other buttons
+	const name_tile = (el, text) =>
+		new frappe.ui.Tooltip(el, { text, side: "right", delay: 0, offset: 10, class: "es-tooltip--plain" });
+
 	function add_start_button() {
 		if (!start_on()) return;
 		const label = __("Start");
 		const icon = '<svg class="icon icon-sm" aria-hidden="true"><use href="#icon-grid"></use></svg>';
+		const top = document.querySelector("#desk-dock .dock-logo");
 		const dock = document.querySelector("#desk-dock .dock-utilities");
-		if (dock && !dock.querySelector(".kard-start-dock")) {
+		if (top && dock && !top.querySelector(".kard-start-dock")) {
 			const btn = $(
-				`<button class="dock-item kard-start-dock" aria-label="${label}" title="${label}">
+				`<button type="button" class="dock-item kard-start-dock" aria-label="${label}">
 					<span class="dock-item-icon">${icon}</span>
 				</button>`
 			);
 			btn.on("click", () => start().toggle());
-			btn.prependTo(dock);
+			btn.appendTo(top);
+			name_tile(btn[0], label);
+
+			// the logo was the way home; go_home above picks the page
+			const home = $(
+				`<a class="dock-item kard-home-dock" href="/desk" aria-label="${__("Home")}">
+					<span class="dock-item-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-home"></use></svg></span>
+				</a>`
+			);
+			home.prependTo(dock);
+			name_tile(home[0], __("Home"));
 		}
+		document.body.classList.toggle("kard-start-searches", takes_search());
 		// a module without a rail shows the same buttons as rows of its side menu
 		const band = document.querySelector(".body-sidebar .standard-items-band");
 		if (band && !band.querySelector(".kard-start-row")) {

@@ -597,6 +597,7 @@ frappe.provide("frappe.kard_start");
 			this.render_recent();
 			this.$el.prop("hidden", false);
 			requestAnimationFrame(() => {
+				if (!this.is_open) return; // closed again before it was drawn
 				this.$el.addClass("opened");
 				this.$backdrop.addClass("opened");
 			});

@@ -1,5 +1,5 @@
 // Frappe v16 layout, closer to what we had on v15:
-//  - the module menu is an overlay: a button at the top of the icon rail opens it, picking something closes it
+//  - the module menu is an overlay: a button on the icon rail opens it, picking something closes it
 //  - Help is in the user menu
 //  - phones: Start in the tab bar, and a Start button on forms, which have no tab bar; Notifications and
 //    Profile open over the page instead of leaving it
@@ -108,7 +108,11 @@
 				</button>`
 			).on("click", () => menu() && menu().toggle_width())[0];
 		}
-		if (dock.firstElementChild !== btn) dock.prepend(btn); // above Start, which is added on its own
+		// under Home, which is added on its own
+		const home = dock.querySelector(".kard-home-dock");
+		if (home ? home.nextElementSibling !== btn : dock.firstElementChild !== btn) {
+			home ? home.after(btn) : dock.prepend(btn);
+		}
 		const sidebar = menu();
 		// some pages have no module menu
 		btn.classList.toggle("hide", !!(sidebar && sidebar.page_allows_sidebar && !sidebar.page_allows_sidebar()));
