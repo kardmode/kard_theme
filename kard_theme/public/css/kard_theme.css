@@ -1033,6 +1033,31 @@ body.mini-sidebar-enabled #page-Workspaces .layout-side-section {
   overflow-y: hidden;
 }
 
+/* Form tabs (Tabbed Forms preference). "hidden" above makes the page body its own
+   scroll area, so Frappe's sticky offset pushed the tab bar down over the fields.
+   "clip" cuts off the same way without that, so the tabs stay under the page header. */
+@media (min-width: 992px) {
+  .container.page-body {
+    overflow-x: visible;
+    overflow-y: clip;
+  }
+
+  .form-tabs-list {
+    top: calc(var(--navbar-height) + 46px) !important; /* 46px = page header height */
+  }
+
+  .form-tab-content {
+    scroll-margin-top: calc(var(--navbar-height) + 88px); /* header + tab bar */
+  }
+}
+
+/* The page header can wrap onto more lines here, so the tabs scroll with the form */
+@media (max-width: 991px) {
+  .form-tabs-list {
+    position: static;
+  }
+}
+
 .page-content {
   min-height: 500px;
 }
