@@ -1033,7 +1033,8 @@ body:has(.dock.dock-owns-utilities:not(.hidden)) .kard-start-row {
 }
 .dock.dock-owns-utilities .kard-start-dock:hover { background: #0963b4; color: #fff; }
 body.kard-start-open .dock.dock-owns-utilities .kard-start-dock { background: #074a87; }
-.kard-start-dock .icon { width: 20px; height: 20px; }
+/* white lines on blue look heavier than the grey icons, so they are drawn thinner */
+.dock .kard-start-dock .icon { width: 20px; height: 20px; stroke-width: 1.1px; }
 /* Start has the search box */
 body.kard-start-searches #desk-dock .navbar-modal-search-mobile { display: none; }
 
