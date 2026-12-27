@@ -140,18 +140,18 @@
 	}
 	$(document).on("app_ready page-change", () => setTimeout(add_start_button, 0));
 
-	// An app without a list of rail buttons (Fleet, Biometric Integration, our smaller ones) gets no rail from
-	// Frappe, and Start, Home and the profile button go with it: such pages show the main app's rail.
+	// One rail on every page. Frappe changes its buttons with the app the page is in, and an app without a list of
+	// buttons (Fleet, Biometric Integration) gets no rail at all, which took Start, Home and the profile button away.
 	const rail_proto = frappe.ui.Sidebar && frappe.ui.Sidebar.prototype;
-	if (rail_proto && rail_proto.get_sidebar_app && !rail_proto.__kard_always_rail) {
-		rail_proto.__kard_always_rail = true;
+	if (rail_proto && rail_proto.get_sidebar_app && !rail_proto.__kard_one_rail) {
+		rail_proto.__kard_one_rail = true;
 		const own_app = rail_proto.get_sidebar_app;
 		rail_proto.get_sidebar_app = function () {
 			const app = own_app.call(this);
-			const has_rail = (a) => !!a && this.collect_dock_entries(a).length > 0;
-			if (!start_on() || has_rail(app)) return app;
+			if (!start_on()) return app;
 			const apps = frappe.boot.app_data || [];
-			return [apps.find((a) => a.app_name === "erpnext"), ...apps].find(has_rail) || app;
+			const has_rail = (a) => !!a && this.collect_dock_entries(a).length > 0;
+			return [apps.find((a) => a.app_name === "erpnext"), app, ...apps].find(has_rail) || app;
 		};
 		// someone who may open none of the modules still gets the buttons above the line
 		const enabled = rail_proto.dock_enabled;
@@ -190,12 +190,32 @@
 
 	// ------------------------------------------------------------------ user menu
 
+	// With developer mode on, Manage Dock saves into the app's own files, which the app's next update replaces.
+	// Here it saves for this site ("For everyone") or for the user only.
+	function manage_rail() {
+		return frappe.require("arrangement_editor.bundle.js").then(() => {
+			class RailManager extends frappe.ui.DockManager {
+				get layers() {
+					const { app, ...rest } = super.layers;
+					return rest;
+				}
+				prepare() {
+					super.prepare();
+					this.can_export = false;
+				}
+			}
+			new RailManager();
+		});
+	}
+
 	const proto = frappe.ui.Sidebar && frappe.ui.Sidebar.prototype;
 	if (proto && proto.user_menu_options && !proto.__kard_user_menu) {
 		proto.__kard_user_menu = true;
 		const original = proto.user_menu_options;
 		proto.user_menu_options = function () {
 			const groups = original.call(this);
+			const manage = ((groups && groups[0] && groups[0].options) || []).find((o) => o.name === "workspace-selector");
+			if (manage) manage.onclick = manage_rail;
 			const on = !!(frappe.boot.ui_preferences && frappe.boot.ui_preferences.tabbed_forms);
 			if (groups && groups[0] && groups[0].options) {
 				groups[0].options.push({
