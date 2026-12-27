@@ -46,6 +46,17 @@
 		frappe.set_route(home_url());
 	}
 	document.addEventListener("click", go_home, true);
+	// other ways there: the Back button, or a page that sends you to an empty address when it is done
+	if (frappe.router && frappe.router.route && !frappe.router.__kard_home) {
+		frappe.router.__kard_home = true;
+		const route = frappe.router.route;
+		frappe.router.route = function () {
+			if (DESK_ROOT.test(window.location.pathname) && home_url()) {
+				window.history.replaceState(null, "", home_url());
+			}
+			return route.apply(this, arguments);
+		};
+	}
 
 	// ------------------------------------------------------------------ Start menu
 
@@ -128,6 +139,26 @@
 		}
 	}
 	$(document).on("app_ready page-change", () => setTimeout(add_start_button, 0));
+
+	// An app without a list of rail buttons (Fleet, Biometric Integration, our smaller ones) gets no rail from
+	// Frappe, and Start, Home and the profile button go with it: such pages show the main app's rail.
+	const rail_proto = frappe.ui.Sidebar && frappe.ui.Sidebar.prototype;
+	if (rail_proto && rail_proto.get_sidebar_app && !rail_proto.__kard_always_rail) {
+		rail_proto.__kard_always_rail = true;
+		const own_app = rail_proto.get_sidebar_app;
+		rail_proto.get_sidebar_app = function () {
+			const app = own_app.call(this);
+			const has_rail = (a) => !!a && this.collect_dock_entries(a).length > 0;
+			if (!start_on() || has_rail(app)) return app;
+			const apps = frappe.boot.app_data || [];
+			return [apps.find((a) => a.app_name === "erpnext"), ...apps].find(has_rail) || app;
+		};
+		// someone who may open none of the modules still gets the buttons above the line
+		const enabled = rail_proto.dock_enabled;
+		rail_proto.dock_enabled = function () {
+			return start_on() || enabled.call(this);
+		};
+	}
 
 	// a module button that only opens the home page repeats Home (ERPNext's Setup, whose first page is Home)
 	const dock_proto = frappe.ui.Dock && frappe.ui.Dock.prototype;
