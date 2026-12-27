@@ -30,7 +30,7 @@ app_include_js = [
 
 boot_session = "kard_theme.kard_theme.utils.boot_session"
 extend_bootinfo = ["kard_theme.api.extend_bootinfo"]
-after_migrate = ["kard_theme.api.clear_app_index"]
+after_migrate = ["kard_theme.workspace_edits.restore_after_upgrade", "kard_theme.api.clear_app_index"]
 # include js, css files in header of web template
 # web_include_css = "/assets/kard_theme/css/kard_theme.css"
 # web_include_js = "/assets/kard_theme/js/kard_theme.js"

@@ -8,8 +8,8 @@ DocTypes, so the page editor is told it is off, for the length of its own reques
 
 The rest carries the pages edited on v15 over to v16:
   - save_before_upgrade  (patch, before v16 replaces the pages) writes them to a file in the site's private folder
-  - restore              (patch, after) puts them in Custom Workspace, or, for a page v16 no longer ships (HR),
-                         makes it the site's own page
+  - restore_after_upgrade  (after_migrate, once) puts them in Custom Workspace, or, for a page v16 no longer
+                         ships (HR), makes it the site's own page
 """
 
 import functools
@@ -121,8 +121,25 @@ def save_before_upgrade():
 		)
 
 
+# the name of the patch that did this before; sites that ran it are done
+RESTORED = "kard_theme.patches.restore_workspace_edits"
+
+
+def restore_after_upgrade():
+	"""
+	after_migrate, once. Not a patch: HRMS's patches run after ours and delete the HR page, and what v16 no
+	longer has (Blog, Newsletter) is removed after all patches, so its links would still look alive.
+	"""
+	if not os.path.exists(saved_pages_path()) or frappe.db.exists("Patch Log", {"patch": RESTORED}):
+		return
+	from frappe.modules.patch_handler import update_patch_log
+
+	restore()
+	update_patch_log(RESTORED)
+
+
 def restore():
-	"""Patch, after v16's pages are in. Returns {page: names of the blocks left out}."""
+	"""Returns {page: names of the blocks left out}."""
 	if not os.path.exists(saved_pages_path()):
 		return {}
 	with open(saved_pages_path()) as f:
