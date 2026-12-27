@@ -335,6 +335,12 @@
 			const text = el.textContent.trim();
 			if (name(text) !== text) el.textContent = name(text);
 		});
+		// first in the menu: they are used far more than the rest
+		const wanted = [__("Back to Form"), __("Email"), __("Download PDF")];
+		const rows = page.menu.children("li");
+		wanted.reverse().forEach((label) =>
+			rows.filter((i, li) => $(li).find(".menu-item-label").text().trim() === label).prependTo(page.menu)
+		);
 	}
 	$(document).on("page-change", () => {
 		print_button();
