@@ -1164,6 +1164,12 @@ body.kard-start-searches #desk-dock .navbar-modal-search-mobile { display: none;
   }
 }
 
+@media (max-width: 991.98px) {
+  /* the page around the form clips here, so pinned tabs do not follow the scroll: they only sat a header's
+     height too low, over the first fields */
+  body.kard16 .page-body .form-tabs-list { position: static; }
+}
+
 /* the preview takes what the settings leave; Frappe gives it 80% of the page, which ran off the window */
 body.kard16 .layout-main:has(> .print-preview-sidebar) > .layout-main-section-wrapper {
   flex: 1 1 0;
