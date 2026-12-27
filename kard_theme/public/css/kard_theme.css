@@ -905,15 +905,44 @@ body.mini-sidebar-enabled #page-Workspaces .layout-side-section {
   font-size: 14px !important;
 }
 
-.widget.links-widget-box .link-item .indicator-pill {
-  margin-right: var(--margin-sm);
-  height: auto !important;
-  padding: 10px;
+/* Link lists: the v14 look. v15 dropped the grey pill from the page, so it is drawn here */
+.widget.links-widget-box {
+  padding: 12px 10px;
 }
 
 .widget.links-widget-box .link-item {
+  align-items: center;
+  margin: 0 0 4px -4px;
+  padding: 4px;
+  border-radius: 8px;
+  color: var(--text-color);
   font-size: 14px;
   font-weight: 600;
+}
+
+.widget.links-widget-box .link-item:first-child {
+  margin-top: 14px;
+}
+
+.widget.links-widget-box .link-item::before {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 6px;
+  background: radial-gradient(circle, var(--text-muted) 2px, transparent 2.5px) var(--bg-gray);
+}
+
+.widget.links-widget-box .link-item:hover,
+.widget.links-widget-box .link-item:focus-visible {
+  background-color: var(--fg-hover-color);
+  text-decoration: none;
+}
+
+/* the arrow v15 added after each link */
+.widget.links-widget-box .link-item .link-content svg {
+  display: none;
 }
 
 .form-section.card-section,
