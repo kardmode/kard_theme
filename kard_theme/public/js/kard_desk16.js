@@ -160,9 +160,8 @@
 		};
 	}
 
-	// a module button that only opens the home page repeats Home (ERPNext's Setup, whose first page is Home)
+	// the profile button's menu opens downwards from the top group, not up from the foot
 	const dock_proto = frappe.ui.Dock && frappe.ui.Dock.prototype;
-	// its menu opens downwards from there, not up from the foot
 	if (dock_proto && dock_proto.setup_user_menu && !dock_proto.__kard_user_menu) {
 		dock_proto.__kard_user_menu = true;
 		const setup = dock_proto.setup_user_menu;
@@ -175,16 +174,6 @@
 			} finally {
 				this.sidebar = sidebar;
 			}
-		};
-	}
-	if (dock_proto && dock_proto.make_dock_item && !dock_proto.__kard_no_repeat) {
-		dock_proto.__kard_no_repeat = true;
-		const make = dock_proto.make_dock_item;
-		dock_proto.make_dock_item = function (entry) {
-			const opens = entry && this.sidebar.dock_entry_route(entry);
-			const home = start_on() && home_workspace();
-			if (opens && home && opens.split("/").pop() === frappe.router.slug(home)) return null;
-			return make.apply(this, arguments);
 		};
 	}
 
