@@ -320,7 +320,26 @@
 			.on("click", () => print_panel(!document.body.classList.contains("kard-print-panel")))
 			.prependTo($(page).find(".page-head .standard-actions").first());
 	}
-	$(document).on("page-change", print_button);
+	// Phone width hides the PDF, Email and Form icons. v16 puts them in the ... menu only when the page
+	// was opened that narrow, so a window made smaller later lost them.
+	function print_menu() {
+		const page = frappe.pages && frappe.pages.print && frappe.pages.print.page;
+		if (!page || page.__kard_menu) return;
+		page.__kard_menu = true;
+		const name = (text) => ({ [__("Form")]: __("Back to Form"), [__("PDF")]: __("Download PDF") }[text] || text);
+		page.icon_group.find("button").each((i, button) => {
+			const label = name(button.title || button.dataset.originalTitle);
+			page.add_menu_item(label, () => button.click()).parent().addClass("hidden-lg"); // below 768px only
+		});
+		page.menu.find(".menu-item-label").each((i, el) => {
+			const text = el.textContent.trim();
+			if (name(text) !== text) el.textContent = name(text);
+		});
+	}
+	$(document).on("page-change", () => {
+		print_button();
+		print_menu();
+	});
 	document.addEventListener(
 		"click",
 		(e) => {
