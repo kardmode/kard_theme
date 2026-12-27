@@ -114,6 +114,11 @@ def save_before_upgrade():
 			)
 	with open(saved_pages_path(), "w") as f:
 		json.dump(pages, f, default=str, indent=1)
+	if pages:
+		# v15 marks these as the newest before an update; as the oldest, v16 puts its own page underneath
+		frappe.db.sql(
+			"update `tabWorkspace` set modified = '2000-01-01' where name in %s", (tuple(p.name for p in pages),)
+		)
 
 
 def restore():
