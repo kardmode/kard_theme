@@ -142,7 +142,8 @@ doc_events = {
 # ------------------------------
 #
 # Edits of an app's workspace page are kept apart from it, so updates cannot replace them (workspace_edits.py)
-before_request = ["kard_theme.workspace_edits.apply_patches"]
+# and the home page stays open to users who have its module blocked (home_page.py)
+before_request = ["kard_theme.workspace_edits.apply_patches", "kard_theme.home_page.apply_patches"]
 
 override_whitelisted_methods = {
 	"frappe.desk.doctype.workspace.workspace.save_page": "kard_theme.workspace_edits.save_page",

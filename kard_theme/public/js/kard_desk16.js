@@ -24,7 +24,9 @@
 		const pages = (frappe.boot.workspaces && frappe.boot.workspaces.pages) || [];
 		const own = frappe.boot.user && frappe.boot.user.default_workspace;
 		const wanted = [own && own.name, settings.home_workspace, "Home"].filter(Boolean);
-		const name = wanted.find((w) => pages.some((p) => p.name === w && cint(p.public)));
+		const open = pages.filter((p) => cint(p.public) && (p.type || "Workspace") === "Workspace");
+		// none of them open to this user: their first page, still better than the Apps screen
+		const name = wanted.find((w) => open.some((p) => p.name === w)) || (open[0] && open[0].name);
 		return cint(settings.show_apps_screen) ? null : name || null;
 	}
 
