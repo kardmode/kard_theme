@@ -1285,7 +1285,14 @@ body.kard16 .layout-main:has(> .print-preview-sidebar) > .layout-main-section-wr
   font-size: 12px;
 }
 .kard-doc-id:hover { color: var(--text-color); }
-.kard-title-editable .es-breadcrumbs__item[aria-current="page"] { cursor: pointer; }
+/* yellow = click to rename or edit the title */
+.page-head.kard-title-editable .es-breadcrumbs__item[aria-current="page"] {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background-color: yellow;
+  color: black;
+  cursor: pointer;
+}
 .kard-title-editable .es-breadcrumbs__item[aria-current="page"]:hover { text-decoration: underline; }
 
 @media (min-width: 992px) {
@@ -1389,19 +1396,7 @@ body.kard16 .layout-main:has(> .print-preview-sidebar) > .layout-main-section-wr
   }
 }
 
-/* ---------- Form title and Save button ---------- */
-.editable-title .title-text {
-  background-color: yellow;
-  border-radius: 5px;
-  padding: 5px;
-  color: black;
-  transition: 0.2s;
-}
-
-.editable-title .title-text:hover {
-  scale: 1.01;
-}
-
+/* ---------- Save button ---------- */
 /* "dirty" is set by mrp.js when the form has unsaved changes */
 button.btn.btn-primary.btn-sm.primary-action.dirty {
   background: orange;
