@@ -22,7 +22,8 @@ const KardPatches = {
 		const original_is_tabbed = proto.is_tabbed_layout;
 
 		proto.is_tabbed_layout = function () {
-			if (!frappe.boot.ui_preferences?.tabbed_forms) {
+			// Customize Form opens its own tabs from code: without them it errors and reloads itself for ever
+			if (!frappe.boot.ui_preferences?.tabbed_forms && this.doctype !== "Customize Form") {
 				return false;
 			}
 
