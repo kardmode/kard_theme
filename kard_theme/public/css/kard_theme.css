@@ -1494,6 +1494,165 @@ button.btn.btn-primary.btn-sm.primary-action.dirty {
   }
 }
 
+/* ---------- Connections on forms: one row per group ---------- */
+.form-links .form-documents > .row {
+  display: block;
+}
+
+.form-links .form-documents > .row > .col-md-4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  max-width: 100%;
+  padding-left: 180px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* the group name sits in the left padding, so wrapped links stay lined up */
+.form-links .form-documents > .row > .col-md-4 > .form-link-title {
+  flex: none;
+  width: 151px;
+  margin: 0 0 0 -165px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.form-links .document-link {
+  max-width: none;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.form-links .document-link .document-link-badge,
+.form-links .document-link .report-link-badge {
+  padding: 2px 0;
+  white-space: nowrap;
+}
+
+/* mrp's Amendments group, as one more row (it carries inline styles) */
+.form-links .amendments-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 0 !important;
+  padding-top: 2px !important;
+  border-top: 0 !important;
+}
+
+.form-links .amendments-group .form-link-title {
+  flex: none;
+  width: 151px;
+  margin: 0 !important;
+  font-size: var(--text-sm);
+}
+
+.form-links .amendments-group .form-link-title span {
+  color: var(--text-muted) !important;
+  font-weight: inherit !important;
+}
+
+.form-links .amendments-group .document-link {
+  margin: 0 !important;
+}
+
+.form-links .amendments-group .document-link-badge {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 4px;
+  background: none;
+}
+
+.form-links .amendments-group .count {
+  color: var(--text-color);
+}
+
+/* types with linked documents stand out, empty ones stay readable and clickable */
+.form-links .document-link .badge-link {
+  color: var(--text-muted);
+}
+
+.form-links .document-link:has(.count:not(.hidden)) .badge-link {
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+/* plain numbers, no circles; mrp words the second one ("7 unpaid", connection_counts.js) */
+.form-links .document-link .document-link-badge .count {
+  margin: 0 0 0 2px;
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.form-links .document-link .open-notification {
+  margin-left: 4px;
+  padding: 0;
+  background: none;
+  color: var(--text-on-orange, #b45309);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.form-links .document-link .open-notification:hover {
+  text-decoration: underline;
+}
+
+.form-links .document-link .open-notification::before {
+  content: "\00b7";
+  margin-right: 4px;
+  color: var(--text-muted);
+}
+
+/* every linked document needs attention: the label alone says it */
+.form-links .document-link.all-open .count,
+.form-links .document-link.all-open .open-notification::before {
+  display: none;
+}
+
+.form-links .document-link .btn-new {
+  min-width: 22px;
+  width: 22px;
+  height: 22px;
+  margin: 0 0 0 4px;
+}
+
+@media (max-width: 767px) {
+  .form-links .form-documents > .row > .col-md-4 {
+    padding-left: 15px;
+    padding-bottom: 8px;
+  }
+
+  .form-links .form-documents > .row > .col-md-4 > .form-link-title {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .form-links .amendments-group {
+    flex-wrap: wrap;
+    gap: 2px 14px;
+  }
+
+  .form-links .amendments-group .form-link-title {
+    width: 100%;
+  }
+
+  /* room for a finger */
+  .form-links .document-link .document-link-badge {
+    padding: 6px 0;
+  }
+
+  .form-links .document-link .btn-new {
+    min-width: 30px;
+    width: 30px;
+    height: 30px;
+  }
+}
+
 /* ---------- Menus and dialogs ---------- */
 .dropdown-menu {
   overflow-y: auto !important;
